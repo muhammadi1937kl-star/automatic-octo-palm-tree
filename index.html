@@ -131,6 +131,42 @@ tbody tr:hover{background:#1e1e2b}
  main{padding:18px 14px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.ripple,.modal,.modal .card{animation:none!important}}
+
+/* Светлая тема */
+:root{--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3f9;--line:#e2e7f0;--text:#20283a;--mute:#778198;--gold:#8b681f;--green:#198754;--yellow:#8b6300;--red:#c43d4d}
+body{background:radial-gradient(ellipse at 85% 0%,#e8eefb 0,transparent 42%),var(--bg)}
+aside{background:#fff;box-shadow:8px 0 30px #23345b0a}
+.card,.stat,.tbl,.panel{box-shadow:0 8px 28px #26375a0a}
+nav button.on{background:#f8f2e4;color:#8b6718;box-shadow:inset 3px 0 #c39b40}
+nav button:hover,.btn.ghost:hover{background:#f6f7fb}
+tbody tr:hover{background:#f7f9fd}
+.badge.active{background:#e8f6ee;color:#177647}
+.badge.pending{background:#fff5d8;color:#8a6500}
+.badge.denied{background:#ffedef;color:#b72f40}
+.chip{background:#f4f6fb;border-color:#e4e9f1;color:#566078}
+.dot{box-shadow:0 0 0 3px #2ecc7122}
+input,select,textarea{background:#fff;border-color:#dfe5ef}
+.btn{background:linear-gradient(135deg,#d5b45e,#bd9136);color:#241b09}
+.btn.danger{background:#fff7f8;border-color:#f1d2d7;color:#bd3646}
+.lesson-h{color:#8f6b20}
+.bar{background:#edf0f6}.bar i{background:linear-gradient(90deg,#d5b45e,#a77b19)}
+.col i{background:linear-gradient(180deg,#d8bb70,#ad842c)}
+.met.on{background:#faf6eb;border-bottom-color:#b88c32}
+.seg button.on{color:#8f6b20;border-color:#b88c32}
+#toast{background:#fff;border-color:#d1ad56;box-shadow:0 8px 24px #26375a18}
+.ripple{color:#fff}
+#view{animation:view-in .26s ease both}
+@keyframes view-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+.loading-card{height:94px;border-radius:var(--r);background:linear-gradient(100deg,#edf0f6 25%,#f8f9fc 45%,#edf0f6 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
+@keyframes shimmer{to{background-position-x:-220%}}
+tbody tr{animation:row-in .25s ease both}
+tbody tr:nth-child(2){animation-delay:.025s}tbody tr:nth-child(3){animation-delay:.05s}tbody tr:nth-child(4){animation-delay:.075s}
+@keyframes row-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){#view,tbody tr,.loading-card{animation:none!important}}
+.btn.is-loading{display:inline-flex;align-items:center;justify-content:center;cursor:wait;opacity:.82}
+.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation:none;border-right-color:currentColor}}
 </style>
 </head>
 <body>
@@ -157,6 +193,7 @@ tbody tr:hover{background:#1e1e2b}
       <button data-tab="overview" class="on">Обзор</button>
       <button data-tab="users">Ученики</button>
       <button data-tab="videos">Уроки и видео</button>
+      <button data-tab="managers">Менеджеры</button>
       <button data-tab="logs">Журнал</button>
     </nav>
     <div class="side-foot">
@@ -171,9 +208,12 @@ tbody tr:hover{background:#1e1e2b}
 <div id="toast" class="hidden"></div>
 
 <script>
-const S = { url:'', key:'', users:[], videos:[], logs:[], tab:'overview', q:'', st:'all' };
-const MANAGERS = ['Ходжаев Фаррухджон', 'Нисоев Ансор', 'Бобоева Гулчехра', 'Каххоров Саидчон', 'Зухробуча', 'Рахматчон', 'Дилангез', 'Ахмаджон', 'Мунир'];
+const S = { url:'', key:'', users:[], videos:[], managers:[], logs:[], tab:'overview', q:'', st:'all', searchTimer:null };
 const fmtDate = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '—';
+const dateSortValue = d => {
+  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : 0;
+};
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -192,21 +232,42 @@ function toast(t) {
   const el = $('#toast'); el.textContent = t; el.classList.remove('hidden');
   clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2600);
 }
+async function withButton(button, busyText, action) {
+  if (!button) return action();
+  if (button.disabled) return;
+  const cleanButton = button.cloneNode(true);
+  cleanButton.querySelectorAll('.ripple').forEach(el => el.remove());
+  const original = cleanButton.innerHTML;
+  button.disabled = true;
+  button.classList.add('is-loading');
+  button.setAttribute('aria-busy', 'true');
+  button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span aria-live="polite">${esc(busyText)}</span>`;
+  try { return await action(); }
+  finally {
+    button.innerHTML = original;
+    button.disabled = false;
+    button.classList.remove('is-loading');
+    button.removeAttribute('aria-busy');
+  }
+}
+const submitButton = e => e.submitter || e.currentTarget.querySelector('button[type="submit"],button:not([type])');
 
 /* ---------- вход ---------- */
 async function doLogin(e) {
   e.preventDefault();
   S.url = $('#lUrl').value.trim(); S.key = $('#lKey').value;
   $('#lErr').textContent = '';
-  try {
-    await api('adminPing');
-    sessionStorage.setItem('adm', JSON.stringify({ url: S.url, key: S.key }));
-    localStorage.setItem('admUrl', S.url);
-    start();
-  } catch (err) {
-    $('#lErr').textContent = err.message === 'Failed to fetch'
-      ? 'Не удалось подключиться. Проверьте адрес и что доступ Web App — «Anyone».' : err.message;
-  }
+  await withButton(submitButton(e), 'Проверяем доступ…', async () => {
+    try {
+      await api('adminPing');
+      sessionStorage.setItem('adm', JSON.stringify({ url: S.url, key: S.key }));
+      localStorage.setItem('admUrl', S.url);
+      await start();
+    } catch (err) {
+      $('#lErr').textContent = err.message === 'Failed to fetch'
+        ? 'Не удалось подключиться. Проверьте адрес и что доступ Web App — «Anyone».' : err.message;
+    }
+  });
 }
 function logout() { sessionStorage.removeItem('adm'); location.reload(); }
 
@@ -214,30 +275,46 @@ async function start() {
   $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
   await reload();
 }
-async function reload() {
-  $('#view').innerHTML = '<div class="empty">Загрузка…</div>';
-  try {
-    const [u, v] = await Promise.all([api('adminListUsers'), api('adminListVideos')]);
-    S.users = u.users; S.videos = v.videos; S.stats = null;
-    render();
-  } catch (err) { $('#view').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; }
+async function reload(button) {
+  if (!S.users.length && !S.videos.length) {
+    $('#view').innerHTML = '<div class="stats"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div><div class="loading-card" style="height:280px"></div>';
+  }
+  return withButton(button, 'Обновляем…', async () => {
+    try {
+      const [u, v, m] = await Promise.all([api('adminListUsers'), api('adminListVideos'), api('adminListManagers')]);
+      S.users = u.users; S.videos = v.videos; S.managers = m.managers; S.stats = null;
+      render();
+    } catch (err) { $('#view').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; }
+  });
 }
 
 /* ---------- утилиты ---------- */
 const lessonIds = () => [...new Set(S.videos.map(v => v.lessonId))].filter(Boolean).sort((a, b) => a - b);
+const lessonLabel = id => {
+  const title = S.videos.find(v => v.lessonId === id && String(v.title || '').trim());
+  if (!title) return `Урок ${id}`;
+  const words = String(title.title).trim().split(/\s+/).slice(0, 2).join(' ');
+  return words.length > 24 ? words.slice(0, 23).trimEnd() + '…' : words;
+};
 const isOnline = u => u.lastSeen && (Date.now() - new Date(u.lastSeen).getTime()) < 3 * 60 * 1000;
 const stLabel = { active: 'Активен', pending: 'Ожидает', denied: 'Закрыт' };
 const badge = s => `<span class="badge ${esc(s)}">${stLabel[s] || esc(s || '—')}</span>`;
-const chips = a => a.length ? a.map(n => `<span class="chip">Урок ${n}</span>`).join('') : '<span class="sub">нет</span>';
+const chips = a => a.length ? a.map(n => `<span class="chip">${esc(lessonLabel(n))}</span>`).join('') : '<span class="sub">нет</span>';
 
 /* ---------- отрисовка ---------- */
 document.querySelectorAll('nav button').forEach(b => b.onclick = async () => {
   S.tab = b.dataset.tab;
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  if (S.tab === 'logs') { $('#view').innerHTML = '<div class="empty">Загрузка…</div>'; S.logs = (await api('adminLogs')).logs; }
-  render();
+  await withButton(b, 'Загружаем…', async () => {
+    if (S.tab === 'logs') {
+      $('#view').innerHTML = '<div class="loading-card" style="height:300px"></div>';
+      try { S.logs = (await api('adminLogs')).logs; }
+      catch (err) { $('#view').innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
+    }
+    render();
+  });
 });
-function render() { ({ overview: vOverview, users: vUsers, videos: vVideos, logs: vLogs })[S.tab](); }
+function render() { ({ overview: vOverview, users: vUsers, videos: vVideos, managers: vManagers, logs: vLogs })[S.tab](); }
 
 /* ---------- аналитика ---------- */
 const money = v => (Number(v) || 0).toLocaleString('ru-RU');
@@ -325,7 +402,7 @@ function vOverview() {
   const lessonViews = d ? d.lessons : {};
   const mv = Math.max(1, ...ids.map(id => lessonViews[id] || 0));
   $('#view').innerHTML = `
-  <div class="top"><h2>Обзор</h2><div class="tools"><button class="btn ghost" onclick="reload()">Обновить</button></div></div>
+  <div class="top"><h2>Обзор</h2><div class="tools"><button class="btn ghost" onclick="reload(this)">Обновить</button></div></div>
   <div class="stats">
     <div class="stat gold"><b>${S.users.length}</b><span>Всего учеников</span></div>
     <div class="stat g"><b>${c('active')}</b><span>Активных</span></div>
@@ -340,22 +417,22 @@ function vOverview() {
   ${(() => { const L = S.users.filter(u => u.status === 'active' && daysLeft(u) !== null && daysLeft(u) <= 7).sort((a, b) => daysLeft(a) - daysLeft(b));
     return L.length ? `<div class="panel"><h3>Заканчивается доступ</h3>${L.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap">
       <span>${esc(u.name || u.email)} <span class="sub">${daysLeft(u) < 0 ? 'истёк ' + fmtDate(u.expires) : 'осталось ' + daysLeft(u) + ' дн. (до ' + fmtDate(u.expires) + ')'}</span></span>
-      <button class="btn sm" onclick="extend(${u.row},1)">Продлить на 1 мес</button></div>`).join('')}</div>` : ''; })()}
+      <button class="btn sm" onclick="extend(${u.row},1,this)">Продлить на 1 мес</button></div>`).join('')}</div>` : ''; })()}
   <div class="panel"><h3>Доступ по урокам</h3>
-    ${ids.length ? `<div class="cols">${ids.map((id, i) => `<div class="col" title="Урок ${id}: ${counts[i]} учеников, ${S.videos.filter(v => v.lessonId === id).length} частей">
-      <b>${counts[i]}</b><i style="height:${counts[i] / max * 150}px"></i><span>Урок ${id}</span></div>`).join('')}</div>
+    ${ids.length ? `<div class="cols">${ids.map((id, i) => `<div class="col" title="${esc(lessonLabel(id))}: ${counts[i]} учеников, ${S.videos.filter(v => v.lessonId === id).length} частей">
+      <b>${counts[i]}</b><i style="height:${counts[i] / max * 150}px"></i><span>${esc(lessonLabel(id))}</span></div>`).join('')}</div>
     <div class="sub" style="margin-top:10px">Сколько активных учеников имеют доступ к уроку</div>` : '<div class="empty">Уроков пока нет</div>'}
   </div>
   <div class="panel">
     <div class="top" style="margin-bottom:14px"><h3 style="margin:0">Аналитика</h3>
-      <div class="seg">${[7, 28, 90].map(k => `<button class="${k === n ? 'on' : ''}" onclick="setPeriod(${k})">${k} дн.</button>`).join('')}</div></div>
+      <div class="seg">${[7, 28, 90].map(k => `<button class="${k === n ? 'on' : ''}" ${S.loadingN ? 'disabled' : ''} onclick="setPeriod(${k})">${S.loadingN === k ? '<span class="spinner" aria-hidden="true"></span><span>Загружаем…</span>' : `${k} дн.`}</button>`).join('')}</div></div>
     <div class="mets">${Object.keys(METRICS).map(k => `<button class="met ${k === m ? 'on' : ''}" onclick="setMetric('${k}')">
       <span>${METRICS[k]}</span><b>${d ? d.totals.cur[k] : '…'}</b>${delta(k)}</button>`).join('')}</div>
     <div class="chart" id="chart">${!st ? '<div class="empty">Загрузка аналитики…</div>' : st.err ? `<div class="empty">${esc(st.err)}<br><span class="sub">Проверьте, что в Code.gs добавлена функция adminStats и сделана новая версия деплоя.</span></div>` : ''}</div>
     <div class="sub" style="margin-top:8px">Просмотр — запуск части урока. Сравнение с предыдущими ${n} дн.</div>
   </div>
   ${d ? `<div class="g2">
-    <div class="panel"><h3>Просмотры по урокам</h3><div class="rank">${ids.map(id => `<div class="it"><span>Урок ${id}</span><div class="bar"><i style="width:${(lessonViews[id] || 0) / mv * 100}%"></i></div><b>${lessonViews[id] || 0}</b></div>`).join('') || '<div class="sub">Нет данных</div>'}</div></div>
+    <div class="panel"><h3>Просмотры по урокам</h3><div class="rank">${ids.map(id => `<div class="it"><span title="${esc(lessonLabel(id))}">${esc(lessonLabel(id))}</span><div class="bar"><i style="width:${(lessonViews[id] || 0) / mv * 100}%"></i></div><b>${lessonViews[id] || 0}</b></div>`).join('') || '<div class="sub">Нет данных</div>'}</div></div>
     <div class="panel"><h3>Самые активные ученики</h3><div class="rank">${d.top.length ? d.top.map(t => `<div class="it"><span title="${esc(t.who)}">${esc(personName(t.who))}</span><div class="bar"><i style="width:${t.views / d.top[0].views * 100}%"></i></div><b>${t.views}</b></div>`).join('') : '<div class="sub">За этот период просмотров нет</div>'}</div></div>
   </div>` : ''}`;
   if (d) { const cur = d.daily.slice(-n); areaChart($('#chart'), cur.map(o => o[m]), cur.map(o => o.date), METRICS[m]); }
@@ -364,29 +441,39 @@ function vOverview() {
 function vUsers() {
   const q = S.q.toLowerCase();
   const list = S.users.filter(u => (S.st === 'all' || (S.st === 'expired' ? isExp(u) : u.status === S.st)) && (!S.mg || S.mg === 'all' || u.manager === S.mg) &&
-    (!q || [u.name, u.email, u.login, u.comment].join(' ').toLowerCase().includes(q)));
+    (!q || [u.name, u.email, u.login, u.comment].join(' ').toLowerCase().includes(q)))
+    .sort((a, b) => dateSortValue(b.added) - dateSortValue(a.added) || b.row - a.row);
   $('#view').innerHTML = `
   <div class="top"><h2>Ученики</h2><div class="tools">
     <input id="q" placeholder="Поиск по имени или почте" value="${esc(S.q)}">
     <select id="st"><option value="all">Все статусы</option><option value="active">Активные</option><option value="pending">Ожидают</option><option value="denied">Закрытые</option><option value="expired">Истёк срок</option></select>
-    <select id="mg"><option value="all">Все менеджеры</option>${MANAGERS.map(m => `<option>${m}</option>`).join('')}</select>
+    <select id="mg"><option value="all">Все менеджеры</option>${S.managers.map(m => `<option>${esc(m)}</option>`).join('')}</select>
     <button class="btn" onclick="editUser(0)">Добавить ученика</button></div></div>
   <div class="tbl"><table><thead><tr><th>Ученик</th><th>Статус</th><th>Доступные уроки</th><th>Менеджер</th><th>Сумма</th><th>Добавлен</th><th>Доступ до</th><th>Последний вход</th><th></th></tr></thead><tbody>
   ${list.length ? list.map(u => `<tr>
     <td>${isOnline(u) ? '<span class="dot" title="Смотрит сейчас"></span>' : ''}<b>${esc(u.name || '—')}</b><div class="sub">${esc(u.email || u.login)}</div>${u.comment ? `<div class="sub">${esc(u.comment)}</div>` : ''}</td>
     <td>${badgeU(u)}</td><td>${chips(u.lessons)}</td><td>${esc(u.manager || '—')}</td><td>${u.amount !== '' ? money(u.amount) : '<span class="sub">—</span>'}</td><td class="sub">${fmtDate(u.added)}</td><td>${expCell(u)}</td><td class="sub">${esc(u.lastLogin || '—')}</td>
     <td><div class="acts">
-      ${u.status === 'pending' ? `<button class="btn sm" onclick="quick(${u.row},'active')">Одобрить</button>` : ''}
-      ${u.status === 'active' ? `<button class="btn ghost sm" onclick="quick(${u.row},'denied')">Закрыть</button>` : ''}
-      ${u.status === 'denied' ? `<button class="btn ghost sm" onclick="quick(${u.row},'active')">Открыть</button>` : ''}
-      ${u.expires ? `<button class="btn ghost sm" onclick="extend(${u.row},1)">+1 мес</button>` : ''}
+      ${u.status === 'pending' ? `<button class="btn sm" onclick="quick(${u.row},'active',this)">Одобрить</button>` : ''}
+      ${u.status === 'active' ? `<button class="btn ghost sm" onclick="quick(${u.row},'denied',this)">Закрыть</button>` : ''}
+      ${u.status === 'denied' ? `<button class="btn ghost sm" onclick="quick(${u.row},'active',this)">Открыть</button>` : ''}
+      ${u.expires ? `<button class="btn ghost sm" onclick="extend(${u.row},1,this)">+1 мес</button>` : ''}
       <button class="btn ghost sm" onclick="editUser(${u.row})">Изменить</button>
       <button class="btn danger sm" onclick="delUser(${u.row})">Удалить</button></div></td></tr>`).join('')
     : '<tr><td colspan="9" class="empty">Никого не найдено</td></tr>'}
   </tbody></table></div>`;
   $('#st').value = S.st; $('#mg').value = S.mg || 'all';
   $('#mg').onchange = e => { S.mg = e.target.value; vUsers(); };
-  $('#q').oninput = e => { S.q = e.target.value; const p = e.target.selectionStart; vUsers(); const n = $('#q'); n.focus(); n.setSelectionRange(p, p); };
+  $('#q').oninput = e => {
+    S.q = e.target.value;
+    clearTimeout(S.searchTimer);
+    S.searchTimer = setTimeout(() => {
+      if (S.tab !== 'users') return;
+      const p = $('#q').selectionStart;
+      vUsers();
+      const n = $('#q'); n.focus(); n.setSelectionRange(p, p);
+    }, 120);
+  };
   $('#st').onchange = e => { S.st = e.target.value; vUsers(); };
 }
 
@@ -394,7 +481,7 @@ function vVideos() {
   const ids = lessonIds();
   $('#view').innerHTML = `
   <div class="top"><h2>Уроки и видео</h2><button class="btn" onclick="editVideo(0)">Добавить видео</button></div>
-  ${ids.length ? ids.map(id => `<h3 class="lesson-h">Урок ${id}</h3><div class="tbl"><table><thead><tr><th>Часть</th><th>Название</th><th>Drive File ID</th><th></th></tr></thead><tbody>
+  ${ids.length ? ids.map(id => `<h3 class="lesson-h">${esc(lessonLabel(id))}</h3><div class="tbl"><table><thead><tr><th>Часть</th><th>Название</th><th>Drive File ID</th><th></th></tr></thead><tbody>
     ${S.videos.filter(v => v.lessonId === id).sort((a, b) => a.part - b.part).map(v => `<tr>
       <td>${v.part}</td><td>${esc(v.title || '—')}</td><td class="sub">${esc(v.fileId)}</td>
       <td><div class="acts"><button class="btn ghost sm" onclick="editVideo(${v.row})">Изменить</button>
@@ -409,12 +496,39 @@ function vLogs() {
     : '<tr><td colspan="3" class="empty">Записей нет</td></tr>'}</tbody></table></div>`;
 }
 
+function vManagers() {
+  $('#view').innerHTML = `<div class="top"><div><h2>Менеджеры</h2><span class="sub">Назначайте менеджеров ученикам и поддерживайте список в актуальном состоянии</span></div></div>
+    <div class="panel"><h3>Добавить менеджера</h3><form class="tools" onsubmit="addManager(event)">
+      <input id="managerName" maxlength="80" required placeholder="Имя и фамилия менеджера" style="min-width:240px">
+      <button class="btn">Добавить</button></form></div>
+    <div class="tbl"><table><thead><tr><th>Менеджер</th><th>Ученики</th><th></th></tr></thead><tbody>
+      ${S.managers.length ? S.managers.map(name => {
+        const assigned = S.users.filter(u => String(u.manager || '').toLocaleLowerCase() === name.toLocaleLowerCase()).length;
+        return `<tr><td><b>${esc(name)}</b></td><td>${assigned}</td><td><div class="acts"><button class="btn danger sm" onclick="delManager('${encodeURIComponent(name)}',${assigned})">Удалить</button></div></td></tr>`;
+      }).join('') : '<tr><td colspan="3" class="empty">Менеджеров пока нет</td></tr>'}
+    </tbody></table></div>`;
+}
+async function addManager(e) {
+  e.preventDefault();
+  const name = $('#managerName').value.trim();
+  if (name.length < 2) return toast('Имя менеджера должно содержать минимум 2 символа');
+  return run(() => api('adminAddManager', { name }), 'Менеджер добавлен', submitButton(e), 'Добавляем…');
+}
+function delManager(encodedName, assigned) {
+  const name = decodeURIComponent(encodedName);
+  openModal(`<div class="card"><h3>Удалить менеджера?</h3><p>${esc(name)} будет удалён из списка.${assigned ? ` Сначала переназначьте ${assigned} учеников.` : ''}</p>
+    <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes" ${assigned ? 'disabled' : ''}>Удалить</button></div></div>`);
+  if (!assigned) $('#yes').onclick = e => run(() => api('adminDeleteManager', { name }), 'Менеджер удалён', e.currentTarget, 'Удаляем…');
+}
+
 /* ---------- модальные окна ---------- */
 function openModal(html) { const m = $('#modal'); m.innerHTML = html; m.classList.remove('hidden'); m.onclick = e => { if (e.target === m) closeModal(); }; }
 function closeModal() { $('#modal').classList.add('hidden'); }
-async function run(fn, ok) {
-  try { await fn(); closeModal(); toast(ok); await reload(); }
-  catch (err) { toast('Ошибка: ' + err.message); }
+async function run(fn, ok, button, busyText = 'Сохраняем…') {
+  return withButton(button, busyText, async () => {
+    try { await fn(); closeModal(); toast(ok); await reload(); }
+    catch (err) { toast('Ошибка: ' + err.message); }
+  });
 }
 
 function editUser(row) {
@@ -429,13 +543,13 @@ function editUser(row) {
     <label>Статус</label><select id="fStatus">
       ${['active', 'pending', 'denied'].map(s => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${stLabel[s]}</option>`).join('')}</select>
     <div class="row2"><div><label>Сумма оплаты</label><input id="fAmount" type="number" min="0" step="any" value="${esc(u.amount)}" placeholder="0"></div><div><label>Дата добавления</label><input id="fAdded" type="date" value="${esc(u.added)}"></div></div>
-    <label>Менеджер</label><select id="fManager"><option value="">— не выбран —</option>${MANAGERS.map(m => `<option ${u.manager === m ? 'selected' : ''}>${m}</option>`).join('')}</select>
+    <label>Менеджер</label><select id="fManager"><option value="">— не выбран —</option>${S.managers.map(m => `<option value="${esc(m)}" ${u.manager === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}${u.manager && !S.managers.includes(u.manager) ? `<option selected>${esc(u.manager)}</option>` : ''}</select>
     <label>Доступ до (после этой даты уроки закроются сами)</label>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="fExp" type="date" value="${esc(u.expires)}" style="flex:1;min-width:150px;width:auto">
       ${[1, 3, 6, 12].map(n => `<button type="button" class="btn ghost sm" onclick="setExp(${n})">+${n} мес</button>`).join('')}
       <button type="button" class="btn ghost sm" onclick="setExp(0)">Без срока</button></div>
     <label>Доступные уроки</label><div class="lessons">
-      ${ids.length ? ids.map(id => `<label><input type="checkbox" value="${id}" ${u.lessons.includes(id) ? 'checked' : ''}>Урок ${id}</label>`).join('') : '<span class="sub">Сначала добавьте видео</span>'}</div>
+      ${ids.length ? ids.map(id => `<label><input type="checkbox" value="${id}" ${u.lessons.includes(id) ? 'checked' : ''}>${esc(lessonLabel(id))}</label>`).join('') : '<span class="sub">Сначала добавьте видео</span>'}</div>
     <label>Комментарий</label><textarea id="fComment" rows="2">${esc(u.comment)}</textarea>
     <div class="foot"><button type="button" class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn">Сохранить</button></div>
   </form>`);
@@ -446,29 +560,30 @@ function saveUser(e, row) {
   const email = $('#fEmail').value.trim(), login = $('#fLogin').value.trim();
   if (!email && !login) return toast('Укажите почту или логин');
   if (findDups(row).some(d => d.why.includes('почта') || d.why.includes('логин'))) { checkDup(row); return toast('Такой ученик уже есть — откройте его из подсказки'); }
-  run(() => api('adminSaveUser', { row, name: $('#fName').value.trim(), email, login, pass: $('#fPass').value.trim(),
-    status: $('#fStatus').value, lessons, comment: $('#fComment').value.trim(), amount: $('#fAmount').value, added: $('#fAdded').value, manager: $('#fManager').value, expires: $('#fExp').value }), 'Сохранено, доступ на Диске обновлён');
+  return run(() => api('adminSaveUser', { row, name: $('#fName').value.trim(), email, login, pass: $('#fPass').value.trim(),
+    status: $('#fStatus').value, lessons, comment: $('#fComment').value.trim(), amount: $('#fAmount').value, added: $('#fAdded').value, manager: $('#fManager').value, expires: $('#fExp').value }), 'Сохранено, доступ на Диске обновлён', submitButton(e), 'Сохраняем ученика…');
 }
 function setExp(n) {
   const el = $('#fExp'); if (!n) { el.value = ''; return; }
   el.value = addMonths(el.value && el.value > today() ? el.value : today(), n);
 }
-function extend(row, n) {
+function extend(row, n, button) {
   const u = S.users.find(x => x.row === row);
   const base = u.expires && u.expires > today() ? u.expires : today();
   run(() => api('adminSaveUser', { row, name: u.name, email: u.email, login: u.login, status: u.status,
-    lessons: u.lessons.join(','), comment: u.comment, expires: addMonths(base, n) }), 'Доступ продлён');
+    lessons: u.lessons.join(','), comment: u.comment, expires: addMonths(base, n) }), 'Доступ продлён', button, 'Продлеваем…');
 }
-function quick(row, status) {
+function quick(row, status, button) {
   const u = S.users.find(x => x.row === row);
   run(() => api('adminSaveUser', { row, name: u.name, email: u.email, login: u.login, status,
-    lessons: u.lessons.join(','), comment: u.comment }), status === 'active' ? 'Доступ открыт' : 'Доступ закрыт');
+    lessons: u.lessons.join(','), comment: u.comment }), status === 'active' ? 'Доступ открыт' : 'Доступ закрыт', button,
+    status === 'active' ? 'Открываем доступ…' : 'Закрываем доступ…');
 }
 function delUser(row) {
   const u = S.users.find(x => x.row === row);
   openModal(`<div class="card"><h3>Удалить ученика?</h3><p>${esc(u.name || u.email)} потеряет доступ ко всем видео, строка будет удалена из таблицы.</p>
     <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes">Удалить</button></div></div>`);
-  $('#yes').onclick = () => run(() => api('adminDeleteUser', { row, email: u.email }), 'Ученик удалён');
+  $('#yes').onclick = e => run(() => api('adminDeleteUser', { row, email: u.email }), 'Ученик удалён', e.currentTarget, 'Удаляем…');
 }
 
 function editVideo(row) {
@@ -485,20 +600,19 @@ function editVideo(row) {
 function saveVideo(e, row) {
   e.preventDefault();
   let f = $('#vFile').value.trim(); const m = f.match(/\/d\/([\w-]+)/); if (m) f = m[1];
-  run(() => api('adminSaveVideo', { row, lessonId: $('#vLesson').value, part: $('#vPart').value, fileId: f, title: $('#vTitle').value.trim() }),
-    'Видео сохранено, права обновлены');
+  return run(() => api('adminSaveVideo', { row, lessonId: $('#vLesson').value, part: $('#vPart').value, fileId: f, title: $('#vTitle').value.trim() }),
+    'Видео сохранено, права обновлены', submitButton(e), 'Сохраняем видео…');
 }
 function delVideo(row) {
   openModal(`<div class="card"><h3>Удалить видео?</h3><p>Запись будет удалена из таблицы. Сам файл на Google Диске останется.</p>
     <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes">Удалить</button></div></div>`);
-  $('#yes').onclick = () => run(() => api('adminDeleteVideo', { row }), 'Видео удалено');
+  $('#yes').onclick = e => run(() => api('adminDeleteVideo', { row }), 'Видео удалено', e.currentTarget, 'Удаляем видео…');
 }
 
-$('#syncBtn').onclick = async () => {
-  const b = $('#syncBtn'); b.disabled = true; b.textContent = 'Синхронизация…';
-  try { await api('adminSyncAll'); toast('Права на Диске синхронизированы'); } catch (e) { toast('Ошибка: ' + e.message); }
-  b.disabled = false; b.textContent = 'Синхронизировать Диск';
-};
+$('#syncBtn').onclick = e => withButton(e.currentTarget, 'Синхронизируем…', async () => {
+  try { await api('adminSyncAll'); toast('Права на Диске синхронизированы'); }
+  catch (err) { toast('Ошибка: ' + err.message); }
+});
 
 document.addEventListener('pointerdown', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
