@@ -7,8 +7,37 @@
 <meta name="robots" content="noindex,nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+<script>
+  try {
+    const savedTheme = localStorage.getItem('adminTheme');
+    document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+  } catch (e) {
+    document.documentElement.dataset.theme = 'dark';
+  }
+</script>
 <style>
 :root{--bg:#12121a;--panel:#1a1a24;--panel2:#212130;--line:#2c2c3e;--text:#ecebf2;--mute:#8c8ba1;--gold:#C9A84C;--green:#2ECC71;--yellow:#F1C40F;--red:#E74C3C;--r:12px}
+html[data-theme="light"]{--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3f9;--line:#e2e7f0;--text:#20283a;--mute:#778198;--gold:#8b681f;--green:#198754;--yellow:#8b6300;--red:#c43d4d}
+html[data-theme="light"] body{background:radial-gradient(ellipse at 85% 0%,#e8eefb 0,transparent 42%),var(--bg)}
+html[data-theme="light"] aside{background:#fff;box-shadow:8px 0 30px #23345b0a}
+html[data-theme="light"] .card,html[data-theme="light"] .stat,html[data-theme="light"] .tbl,html[data-theme="light"] .panel{box-shadow:0 8px 28px #26375a0a}
+html[data-theme="light"] nav button.on{background:#f8f2e4;color:#8b6718;box-shadow:inset 3px 0 #c39b40}
+html[data-theme="light"] nav button:hover,html[data-theme="light"] .btn.ghost:hover{background:#f6f7fb}
+html[data-theme="light"] tbody tr:hover{background:#f7f9fd}
+html[data-theme="light"] .badge.active{background:#e8f6ee;color:#177647}
+html[data-theme="light"] .badge.pending{background:#fff5d8;color:#8a6500}
+html[data-theme="light"] .badge.denied{background:#ffedef;color:#b72f40}
+html[data-theme="light"] .chip{background:#f4f6fb;border-color:#e4e9f1;color:#566078}
+html[data-theme="light"] .dot{box-shadow:0 0 0 3px #2ecc7122}
+html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff;border-color:#dfe5ef}
+html[data-theme="light"] .btn{background:linear-gradient(135deg,#d5b45e,#bd9136);color:#241b09}
+html[data-theme="light"] .btn.danger{background:#fff7f8;border-color:#f1d2d7;color:#bd3646}
+html[data-theme="light"] .lesson-h{color:#8f6b20}
+html[data-theme="light"] .bar{background:#edf0f6}html[data-theme="light"] .bar i{background:linear-gradient(90deg,#d5b45e,#a77b19)}
+html[data-theme="light"] .col i{background:linear-gradient(180deg,#d8bb70,#ad842c)}
+html[data-theme="light"] .met.on{background:#faf6eb;border-bottom-color:#b88c32}
+html[data-theme="light"] .seg button.on{color:#8f6b20;border-color:#b88c32}
+html[data-theme="light"] #toast{background:#fff;border-color:#d1ad56;box-shadow:0 8px 24px #26375a18}
 *{box-sizing:border-box;margin:0}
 body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
 h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
@@ -132,37 +161,22 @@ tbody tr:hover{background:#1e1e2b}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}.ripple,.modal,.modal .card{animation:none!important}}
 
-/* Светлая тема */
-:root{--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3f9;--line:#e2e7f0;--text:#20283a;--mute:#778198;--gold:#8b681f;--green:#198754;--yellow:#8b6300;--red:#c43d4d}
-body{background:radial-gradient(ellipse at 85% 0%,#e8eefb 0,transparent 42%),var(--bg)}
-aside{background:#fff;box-shadow:8px 0 30px #23345b0a}
-.card,.stat,.tbl,.panel{box-shadow:0 8px 28px #26375a0a}
-nav button.on{background:#f8f2e4;color:#8b6718;box-shadow:inset 3px 0 #c39b40}
-nav button:hover,.btn.ghost:hover{background:#f6f7fb}
-tbody tr:hover{background:#f7f9fd}
-.badge.active{background:#e8f6ee;color:#177647}
-.badge.pending{background:#fff5d8;color:#8a6500}
-.badge.denied{background:#ffedef;color:#b72f40}
-.chip{background:#f4f6fb;border-color:#e4e9f1;color:#566078}
-.dot{box-shadow:0 0 0 3px #2ecc7122}
-input,select,textarea{background:#fff;border-color:#dfe5ef}
-.btn{background:linear-gradient(135deg,#d5b45e,#bd9136);color:#241b09}
-.btn.danger{background:#fff7f8;border-color:#f1d2d7;color:#bd3646}
-.lesson-h{color:#8f6b20}
-.bar{background:#edf0f6}.bar i{background:linear-gradient(90deg,#d5b45e,#a77b19)}
-.col i{background:linear-gradient(180deg,#d8bb70,#ad842c)}
-.met.on{background:#faf6eb;border-bottom-color:#b88c32}
-.seg button.on{color:#8f6b20;border-color:#b88c32}
-#toast{background:#fff;border-color:#d1ad56;box-shadow:0 8px 24px #26375a18}
 .ripple{color:#fff}
 #view{animation:view-in .26s ease both}
 @keyframes view-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.loading-card{height:94px;border-radius:var(--r);background:linear-gradient(100deg,#edf0f6 25%,#f8f9fc 45%,#edf0f6 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
+.loading-card{height:94px;border-radius:var(--r);background:linear-gradient(100deg,var(--line) 25%,var(--panel2) 45%,var(--line) 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
+.theme-toggle{position:fixed;z-index:30;top:18px;right:18px;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);display:grid;place-items:center;box-shadow:0 8px 24px #0002;font-size:18px}
+.theme-toggle:hover{border-color:var(--gold);color:var(--gold)}
+.theme-toggle svg{width:20px;height:20px}
+.skeleton{border-radius:7px;background:linear-gradient(100deg,var(--line) 25%,var(--panel2) 45%,var(--line) 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
+.skeleton-line{height:12px}.skeleton-title{height:26px;width:40%;margin-bottom:18px}.skeleton-stat{height:94px;border-radius:var(--r)}
+.skeleton-table{height:360px;border-radius:var(--r);padding:18px}.skeleton-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:14px;margin:14px 0}.skeleton-row>i{height:12px}
+.skeleton-chart{height:260px;border-radius:10px;position:relative;overflow:hidden}.skeleton-chart:after{content:"";position:absolute;left:7%;right:7%;bottom:20%;height:55%;border-radius:50% 50% 0 0;border-top:2px solid var(--line);transform:rotate(-4deg)}
 @keyframes shimmer{to{background-position-x:-220%}}
 tbody tr{animation:row-in .25s ease both}
 tbody tr:nth-child(2){animation-delay:.025s}tbody tr:nth-child(3){animation-delay:.05s}tbody tr:nth-child(4){animation-delay:.075s}
 @keyframes row-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){#view,tbody tr,.loading-card{animation:none!important}}
+@media(prefers-reduced-motion:reduce){#view,tbody tr,.loading-card,.skeleton{animation:none!important}}
 .btn.is-loading{display:inline-flex;align-items:center;justify-content:center;cursor:wait;opacity:.82}
 .spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:spin .7s linear infinite}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -170,6 +184,8 @@ tbody tr:nth-child(2){animation-delay:.025s}tbody tr:nth-child(3){animation-dela
 </style>
 </head>
 <body>
+
+<button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему"></button>
 
 <!-- ВХОД -->
 <div id="login">
@@ -216,6 +232,39 @@ const dateSortValue = d => {
 };
 const $ = s => document.querySelector(s);
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function setTheme(theme) {
+  document.documentElement.dataset.theme = theme;
+  try { localStorage.setItem('adminTheme', theme); } catch (e) {}
+  updateThemeButton();
+  if (S.tab === 'overview' && S.stats) vOverview();
+}
+function updateThemeButton() {
+  const light = document.documentElement.dataset.theme === 'light';
+  const button = $('#themeToggle');
+  if (!button) return;
+  button.innerHTML = light
+    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>'
+    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>';
+  button.setAttribute('aria-label', light ? 'Включить темную тему' : 'Включить светлую тему');
+  button.title = light ? 'Темная тема' : 'Светлая тема';
+}
+
+function skeletonTable(rows = 5) {
+  return `<div class="skeleton-table skeleton">${`<div class="skeleton-row">${'<i class="skeleton"></i>'.repeat(5)}</div>`.repeat(rows)}</div>`;
+}
+function skeletonOverview() {
+  return `<div class="top"><div class="skeleton skeleton-title"></div></div>
+    <div class="stats">${'<div class="skeleton-stat skeleton"></div>'.repeat(7)}</div>
+    <div class="panel"><div class="skeleton skeleton-line" style="width:180px;margin-bottom:16px"></div><div class="skeleton-chart skeleton"></div></div>
+    <div class="panel"><div class="skeleton skeleton-line" style="width:220px;margin-bottom:16px"></div><div class="skeleton-chart skeleton"></div></div>`;
+}
+function showLoadingSkeleton() {
+  const titles = { overview:'Обзор', users:'Ученики', videos:'Уроки и видео', managers:'Менеджеры', logs:'Журнал' };
+  if (S.tab === 'overview') { $('#view').innerHTML = skeletonOverview(); return; }
+  if (S.tab === 'logs') { $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(7)}`; return; }
+  $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(S.tab === 'managers' ? 3 : 6)}`;
+}
 
 /* ---------- API ---------- */
 async function api(action, params = {}) {
@@ -277,7 +326,9 @@ async function start() {
 }
 async function reload(button) {
   if (!S.users.length && !S.videos.length) {
-    $('#view').innerHTML = '<div class="stats"><div class="loading-card"></div><div class="loading-card"></div><div class="loading-card"></div></div><div class="loading-card" style="height:280px"></div>';
+    showLoadingSkeleton();
+  } else {
+    showLoadingSkeleton();
   }
   return withButton(button, 'Обновляем…', async () => {
     try {
@@ -307,7 +358,7 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = async () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
   await withButton(b, 'Загружаем…', async () => {
     if (S.tab === 'logs') {
-      $('#view').innerHTML = '<div class="loading-card" style="height:300px"></div>';
+      $('#view').innerHTML = `<div class="top"><h2>Журнал</h2></div>${skeletonTable(7)}`;
       try { S.logs = (await api('adminLogs')).logs; }
       catch (err) { $('#view').innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
     }
@@ -364,16 +415,21 @@ async function loadStats(n) {
 
 function areaChart(el, pts, dates, label) {
   const W = 800, H = 260, l = 34, r = 8, t = 12, b = 26, n = pts.length;
+  const styles = getComputedStyle(document.documentElement);
+  const gold = styles.getPropertyValue('--gold').trim();
+  const mute = styles.getPropertyValue('--mute').trim();
+  const line = styles.getPropertyValue('--line').trim();
+  const panel = styles.getPropertyValue('--panel').trim();
   const top = Math.max(4, Math.ceil(Math.max(...pts) / 4) * 4);
   const x = i => l + (n > 1 ? i * (W - l - r) / (n - 1) : 0), y = v => t + (H - t - b) * (1 - v / top);
   let g = '';
-  for (let k = 0; k <= 4; k++) { const v = top * k / 4; g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#2c2c3e"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end" fill="#8c8ba1" font-size="11">${v}</text>`; }
+  for (let k = 0; k <= 4; k++) { const v = top * k / 4; g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end" fill="${mute}" font-size="11">${v}</text>`; }
   const step = Math.ceil(n / 7);
-  dates.forEach((d, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" fill="#8c8ba1" font-size="11">${d.slice(8)}.${d.slice(5, 7)}</text>`; });
-  const line = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A84C" stop-opacity=".35"/><stop offset="1" stop-color="#C9A84C" stop-opacity="0"/></linearGradient></defs>${g}
-    <path d="${line} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#ag)"/><path d="${line}" fill="none" stroke="#C9A84C" stroke-width="2.2" stroke-linejoin="round"/>
-    <line id="cl" y1="${t}" y2="${H - b}" stroke="#8c8ba1" stroke-dasharray="3" opacity="0"/><circle id="cd" r="5" fill="#C9A84C" stroke="#1a1a24" stroke-width="2" opacity="0"/></svg><div class="tip hidden"></div>`;
+  dates.forEach((d, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" fill="${mute}" font-size="11">${d.slice(8)}.${d.slice(5, 7)}</text>`; });
+  const path = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gold}" stop-opacity=".35"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></linearGradient></defs>${g}
+    <path d="${path} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#ag)"/><path d="${path}" fill="none" stroke="${gold}" stroke-width="2.2" stroke-linejoin="round"/>
+    <line id="cl" y1="${t}" y2="${H - b}" stroke="${mute}" stroke-dasharray="3" opacity="0"/><circle id="cd" r="5" fill="${gold}" stroke="${panel}" stroke-width="2" opacity="0"/></svg><div class="tip hidden"></div>`;
   const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cl = el.querySelector('#cl'), cd = el.querySelector('#cd');
   svg.onmousemove = e => {
     const rc = svg.getBoundingClientRect(), px = (e.clientX - rc.left) / rc.width * W;
@@ -427,8 +483,8 @@ function vOverview() {
     <div class="top" style="margin-bottom:14px"><h3 style="margin:0">Аналитика</h3>
       <div class="seg">${[7, 28, 90].map(k => `<button class="${k === n ? 'on' : ''}" ${S.loadingN ? 'disabled' : ''} onclick="setPeriod(${k})">${S.loadingN === k ? '<span class="spinner" aria-hidden="true"></span><span>Загружаем…</span>' : `${k} дн.`}</button>`).join('')}</div></div>
     <div class="mets">${Object.keys(METRICS).map(k => `<button class="met ${k === m ? 'on' : ''}" onclick="setMetric('${k}')">
-      <span>${METRICS[k]}</span><b>${d ? d.totals.cur[k] : '…'}</b>${delta(k)}</button>`).join('')}</div>
-    <div class="chart" id="chart">${!st ? '<div class="empty">Загрузка аналитики…</div>' : st.err ? `<div class="empty">${esc(st.err)}<br><span class="sub">Проверьте, что в Code.gs добавлена функция adminStats и сделана новая версия деплоя.</span></div>` : ''}</div>
+      <span>${METRICS[k]}</span><b>${d ? d.totals.cur[k] : '<span class="skeleton skeleton-line" style="display:block;width:70px;height:26px;margin-top:4px"></span>'}</b>${delta(k)}</button>`).join('')}</div>
+    <div class="chart" id="chart">${!st ? '<div class="skeleton skeleton-chart"></div>' : st.err ? `<div class="empty">${esc(st.err)}<br><span class="sub">Проверьте, что в Code.gs добавлена функция adminStats и сделана новая версия деплоя.</span></div>` : ''}</div>
     <div class="sub" style="margin-top:8px">Просмотр — запуск части урока. Сравнение с предыдущими ${n} дн.</div>
   </div>
   ${d ? `<div class="g2">
@@ -623,6 +679,8 @@ document.addEventListener('pointerdown', e => {
 });
 
 /* ---------- старт ---------- */
+updateThemeButton();
+$('#themeToggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
 $('#lUrl').value = localStorage.getItem('admUrl') || '';
 try { const s = JSON.parse(sessionStorage.getItem('adm')); if (s) { S.url = s.url; S.key = s.key; start(); } } catch (e) {}
 </script>
