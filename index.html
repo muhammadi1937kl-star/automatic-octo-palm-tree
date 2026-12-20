@@ -285,6 +285,12 @@
     if (!d.ok) throw new Error(d.error === 'bad key' ? 'Неверный ключ администратора' : (d.error || 'Ошибка сервера'));
     return d;
   }
+  function explainApiError(err) {
+    if (err.message === 'Failed to fetch') {
+      return 'Apps Script не ответил. Проверьте, что опубликована новая версия с функцией doPost, URL заканчивается на /exec и доступ Web App открыт для всех.';
+    }
+    return err.message;
+  }
   function toast(t) {
     const el = $('#toast'); el.textContent = t; el.classList.remove('hidden');
     clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2600);
@@ -321,8 +327,7 @@
         localStorage.setItem('admUrl', S.url);
         await start(true);
       } catch (err) {
-        $('#lErr').textContent = err.message === 'Failed to fetch'
-          ? 'Не удалось подключиться. Проверьте адрес и что доступ Web App — «Anyone».' : err.message;
+        $('#lErr').textContent = explainApiError(err);
       }
     });
   }
@@ -336,7 +341,7 @@
         sessionStorage.removeItem('adm');
         S.key = '';
         $('#lKey').value = '';
-        $('#lErr').textContent = err.message;
+        $('#lErr').textContent = explainApiError(err);
         return;
       }
     }
