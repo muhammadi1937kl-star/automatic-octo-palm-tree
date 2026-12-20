@@ -1,688 +1,742 @@
-<!DOCTYPE html>
-<html lang="ru">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Админка — Давлатов Академия</title>
-<meta name="robots" content="noindex,nofollow">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
-<script>
-  try {
-    const savedTheme = localStorage.getItem('adminTheme');
-    document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
-  } catch (e) {
-    document.documentElement.dataset.theme = 'dark';
-  }
-</script>
-<style>
-:root{--bg:#12121a;--panel:#1a1a24;--panel2:#212130;--line:#2c2c3e;--text:#ecebf2;--mute:#8c8ba1;--gold:#C9A84C;--green:#2ECC71;--yellow:#F1C40F;--red:#E74C3C;--r:12px}
-html[data-theme="light"]{--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3f9;--line:#e2e7f0;--text:#20283a;--mute:#778198;--gold:#8b681f;--green:#198754;--yellow:#8b6300;--red:#c43d4d}
-html[data-theme="light"] body{background:radial-gradient(ellipse at 85% 0%,#e8eefb 0,transparent 42%),var(--bg)}
-html[data-theme="light"] aside{background:#fff;box-shadow:8px 0 30px #23345b0a}
-html[data-theme="light"] .card,html[data-theme="light"] .stat,html[data-theme="light"] .tbl,html[data-theme="light"] .panel{box-shadow:0 8px 28px #26375a0a}
-html[data-theme="light"] nav button.on{background:#f8f2e4;color:#8b6718;box-shadow:inset 3px 0 #c39b40}
-html[data-theme="light"] nav button:hover,html[data-theme="light"] .btn.ghost:hover{background:#f6f7fb}
-html[data-theme="light"] tbody tr:hover{background:#f7f9fd}
-html[data-theme="light"] .badge.active{background:#e8f6ee;color:#177647}
-html[data-theme="light"] .badge.pending{background:#fff5d8;color:#8a6500}
-html[data-theme="light"] .badge.denied{background:#ffedef;color:#b72f40}
-html[data-theme="light"] .chip{background:#f4f6fb;border-color:#e4e9f1;color:#566078}
-html[data-theme="light"] .dot{box-shadow:0 0 0 3px #2ecc7122}
-html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff;border-color:#dfe5ef}
-html[data-theme="light"] .btn{background:linear-gradient(135deg,#d5b45e,#bd9136);color:#241b09}
-html[data-theme="light"] .btn.danger{background:#fff7f8;border-color:#f1d2d7;color:#bd3646}
-html[data-theme="light"] .lesson-h{color:#8f6b20}
-html[data-theme="light"] .bar{background:#edf0f6}html[data-theme="light"] .bar i{background:linear-gradient(90deg,#d5b45e,#a77b19)}
-html[data-theme="light"] .col i{background:linear-gradient(180deg,#d8bb70,#ad842c)}
-html[data-theme="light"] .met.on{background:#faf6eb;border-bottom-color:#b88c32}
-html[data-theme="light"] .seg button.on{color:#8f6b20;border-color:#b88c32}
-html[data-theme="light"] #toast{background:#fff;border-color:#d1ad56;box-shadow:0 8px 24px #26375a18}
-*{box-sizing:border-box;margin:0}
-body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
-h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer}
-:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-button{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .15s,background .15s,border-color .15s,color .15s,box-shadow .15s}
-button:hover:not(:disabled){transform:translateY(-1px)}
-button:active:not(:disabled){transform:translateY(0) scale(.96)}
-nav button:hover:not(:disabled),.met:hover:not(:disabled),.seg button:hover:not(:disabled){transform:none}
-.btn:hover:not(:disabled){box-shadow:0 4px 14px #c9a84c33}
-button:disabled{opacity:.6;cursor:wait}
-.ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
-@keyframes rip{to{transform:scale(1);opacity:0}}
-.modal{animation:fadein .18s ease}.modal .card{animation:pop .22s ease}
-@keyframes fadein{from{opacity:0}}
-@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
-.hidden{display:none!important}
-
-/* login */
-#login{min-height:100vh;display:grid;place-items:center;padding:20px}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;width:100%;max-width:420px}
-.card h1{font-size:32px;color:var(--gold);margin-bottom:4px}
-.card p{color:var(--mute);margin-bottom:20px}
-label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px}
-input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
-input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
-.btn{background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:10px 18px;font-weight:700}
-.btn:hover{filter:brightness(1.1)}
-.btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
-.btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
-.btn.danger{background:transparent;color:var(--red);border:1px solid #5a2a2a}
-.btn.sm{padding:6px 10px;font-size:12px}
-.err{color:var(--red);margin-top:12px;min-height:18px}
-
-/* layout */
-#app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
-aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
-.brand{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);padding:0 10px 4px;font-weight:700;line-height:1.1}
-.brand small{display:block;font-family:Manrope;font-size:11px;color:var(--mute);font-weight:500;margin-top:4px}
-nav{margin-top:26px;display:flex;flex-direction:column;gap:4px}
-nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;color:var(--mute);font-weight:600}
-nav button:hover{background:var(--panel2);color:var(--text)}
-nav button.on{background:var(--panel2);color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
-.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
-main{padding:28px 32px;max-width:1200px;width:100%}
-.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
-.top h2{font-size:32px}
-.tools{display:flex;gap:8px;flex-wrap:wrap}
-.tools input,.tools select{width:auto;min-width:160px}
-
-/* stats */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
-.stat b{display:block;font-size:30px;font-family:'Cormorant Garamond',serif}
-.stat span{color:var(--mute);font-size:12px}
-.stat.gold b{color:var(--gold)}.stat.g b{color:var(--green)}.stat.y b{color:var(--yellow)}.stat.r b{color:var(--red)}
-
-/* table */
-.tbl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:720px}
-th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
-td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
-tr:last-child td{border-bottom:0}
-tbody tr:hover{background:#1e1e2b}
-.sub{color:var(--mute);font-size:12px}
-.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
-.badge.active{background:#0f3d2a;color:var(--green)}
-.badge.pending{background:#3d3200;color:var(--yellow)}
-.badge.denied{background:#3d0f0f;color:var(--red)}
-.chip{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:2px 3px 2px 0;font-size:12px}
-.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 0 3px #2ecc7133}
-.acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-.empty{padding:40px;text-align:center;color:var(--mute)}
-.lesson-h{margin:22px 0 10px;font-size:24px;color:var(--gold)}
-
-/* modal */
-.modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
-.modal .card{max-width:520px;margin:auto}
-.modal h3{font-size:26px;margin-bottom:6px}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.lessons{display:flex;flex-wrap:wrap;gap:8px}
-.lessons label{margin:0;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--text);font-size:13px}
-.lessons input{width:auto}
-.lessons label:has(input:checked){border-color:var(--gold);color:var(--gold)}
-.foot{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
-#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:10px 18px;border-radius:99px;z-index:20;transition:opacity .2s}
-.bar{height:6px;background:var(--bg);border-radius:9px;overflow:hidden;min-width:100px}
-.bar i{display:block;height:100%;background:var(--gold)}
-
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:22px}
-.panel h3{font-size:22px;margin-bottom:14px}
-.cols{display:flex;align-items:flex-end;gap:10px;height:200px}
-.col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
-.col i{display:block;width:100%;max-width:48px;background:linear-gradient(var(--gold),#8a7230);border-radius:6px 6px 0 0;min-height:3px}
-.col b{font-size:12px}.col span{font-size:11px;color:var(--mute);white-space:nowrap}
-.mets{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
-.met{background:none;border:0;border-right:1px solid var(--line);border-bottom:3px solid transparent;padding:14px 16px;text-align:left}
-.met:last-child{border-right:0}
-.met.on{background:var(--panel2);border-bottom-color:var(--gold)}
-.met b{display:block;font-size:30px;font-family:'Cormorant Garamond',serif}
-.met span{font-size:12px;color:var(--mute)}
-.up{color:var(--green)}.dn{color:var(--red)}
-.chart{position:relative}
-.tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:12px;transform:translate(-50%,-120%);white-space:nowrap}
-.g2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
-.rank .it{display:flex;align-items:center;gap:10px;margin:12px 0}
-.rank .it span{width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank .it .bar{flex:1}
-.seg button{background:var(--bg);border:1px solid var(--line);color:var(--mute);padding:7px 12px}
-.seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
-.seg button.on{color:var(--gold);border-color:var(--gold)}
-@media(max-width:820px){.g2{grid-template-columns:1fr}.met b{font-size:22px}
-
- #app{grid-template-columns:1fr}
- aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
- nav{flex-direction:row;margin:0;flex:1;overflow-x:auto}
- .side-foot{flex-direction:row;margin:0}
- .brand small{display:none}
- main{padding:18px 14px}
-}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}.ripple,.modal,.modal .card{animation:none!important}}
-
-.ripple{color:#fff}
-#view{animation:view-in .26s ease both}
-@keyframes view-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-.loading-card{height:94px;border-radius:var(--r);background:linear-gradient(100deg,var(--line) 25%,var(--panel2) 45%,var(--line) 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
-.theme-toggle{position:fixed;z-index:30;top:18px;right:18px;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);display:grid;place-items:center;box-shadow:0 8px 24px #0002;font-size:18px}
-.theme-toggle:hover{border-color:var(--gold);color:var(--gold)}
-.theme-toggle svg{width:20px;height:20px}
-.skeleton{border-radius:7px;background:linear-gradient(100deg,var(--line) 25%,var(--panel2) 45%,var(--line) 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
-.skeleton-line{height:12px}.skeleton-title{height:26px;width:40%;margin-bottom:18px}.skeleton-stat{height:94px;border-radius:var(--r)}
-.skeleton-table{height:360px;border-radius:var(--r);padding:18px}.skeleton-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:14px;margin:14px 0}.skeleton-row>i{height:12px}
-.skeleton-chart{height:260px;border-radius:10px;position:relative;overflow:hidden}.skeleton-chart:after{content:"";position:absolute;left:7%;right:7%;bottom:20%;height:55%;border-radius:50% 50% 0 0;border-top:2px solid var(--line);transform:rotate(-4deg)}
-@keyframes shimmer{to{background-position-x:-220%}}
-tbody tr{animation:row-in .25s ease both}
-tbody tr:nth-child(2){animation-delay:.025s}tbody tr:nth-child(3){animation-delay:.05s}tbody tr:nth-child(4){animation-delay:.075s}
-@keyframes row-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@media(prefers-reduced-motion:reduce){#view,tbody tr,.loading-card,.skeleton{animation:none!important}}
-.btn.is-loading{display:inline-flex;align-items:center;justify-content:center;cursor:wait;opacity:.82}
-.spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){.spinner{animation:none;border-right-color:currentColor}}
-</style>
-</head>
-<body>
-
-<button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему"></button>
-
-<!-- ВХОД -->
-<div id="login">
-  <form class="card" onsubmit="doLogin(event)">
-    <h1>Давлатов Академия</h1>
-    <p>Вход в панель управления</p>
-    <label for="lUrl">Адрес Web App (Apps Script)</label>
-    <input id="lUrl" placeholder="https://script.google.com/macros/s/.../exec" required>
-    <label for="lKey">Секретный ключ администратора</label>
-    <input id="lKey" type="password" placeholder="ADMIN_KEY из скрипта" required>
-    <div class="err" id="lErr"></div>
-    <button class="btn" style="width:100%;margin-top:6px">Войти</button>
-  </form>
-</div>
-
-<!-- ПРИЛОЖЕНИЕ -->
-<div id="app" class="hidden">
-  <aside>
-    <div class="brand">Давлатов Академия<small>Панель администратора</small></div>
-    <nav>
-      <button data-tab="overview" class="on">Обзор</button>
-      <button data-tab="users">Ученики</button>
-      <button data-tab="videos">Уроки и видео</button>
-      <button data-tab="managers">Менеджеры</button>
-      <button data-tab="logs">Журнал</button>
-    </nav>
-    <div class="side-foot">
-      <button class="btn ghost sm" id="syncBtn">Синхронизировать Диск</button>
-      <button class="btn ghost sm" onclick="logout()">Выйти</button>
-    </div>
-  </aside>
-  <main id="view"></main>
-</div>
-
-<div id="modal" class="modal hidden"></div>
-<div id="toast" class="hidden"></div>
-
-<script>
-const S = { url:'', key:'', users:[], videos:[], managers:[], logs:[], tab:'overview', q:'', st:'all', searchTimer:null };
-const fmtDate = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '—';
-const dateSortValue = d => {
-  const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
-  return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : 0;
-};
-const $ = s => document.querySelector(s);
-const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-
-function setTheme(theme) {
-  document.documentElement.dataset.theme = theme;
-  try { localStorage.setItem('adminTheme', theme); } catch (e) {}
-  updateThemeButton();
-  if (S.tab === 'overview' && S.stats) vOverview();
-}
-function updateThemeButton() {
-  const light = document.documentElement.dataset.theme === 'light';
-  const button = $('#themeToggle');
-  if (!button) return;
-  button.innerHTML = light
-    ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>'
-    : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>';
-  button.setAttribute('aria-label', light ? 'Включить темную тему' : 'Включить светлую тему');
-  button.title = light ? 'Темная тема' : 'Светлая тема';
-}
-
-function skeletonTable(rows = 5) {
-  return `<div class="skeleton-table skeleton">${`<div class="skeleton-row">${'<i class="skeleton"></i>'.repeat(5)}</div>`.repeat(rows)}</div>`;
-}
-function skeletonOverview() {
-  return `<div class="top"><div class="skeleton skeleton-title"></div></div>
-    <div class="stats">${'<div class="skeleton-stat skeleton"></div>'.repeat(7)}</div>
-    <div class="panel"><div class="skeleton skeleton-line" style="width:180px;margin-bottom:16px"></div><div class="skeleton-chart skeleton"></div></div>
-    <div class="panel"><div class="skeleton skeleton-line" style="width:220px;margin-bottom:16px"></div><div class="skeleton-chart skeleton"></div></div>`;
-}
-function showLoadingSkeleton() {
-  const titles = { overview:'Обзор', users:'Ученики', videos:'Уроки и видео', managers:'Менеджеры', logs:'Журнал' };
-  if (S.tab === 'overview') { $('#view').innerHTML = skeletonOverview(); return; }
-  if (S.tab === 'logs') { $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(7)}`; return; }
-  $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(S.tab === 'managers' ? 3 : 6)}`;
-}
-
-/* ---------- API ---------- */
-async function api(action, params = {}) {
-  const u = new URL(S.url);
-  u.searchParams.set('action', action);
-  u.searchParams.set('key', S.key);
-  for (const k in params) if (params[k] !== undefined && params[k] !== null) u.searchParams.set(k, params[k]);
-  const r = await fetch(u.toString());
-  const d = await r.json();
-  if (!d.ok) throw new Error(d.error === 'bad key' ? 'Неверный ключ администратора' : (d.error || 'Ошибка сервера'));
-  return d;
-}
-function toast(t) {
-  const el = $('#toast'); el.textContent = t; el.classList.remove('hidden');
-  clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2600);
-}
-async function withButton(button, busyText, action) {
-  if (!button) return action();
-  if (button.disabled) return;
-  const cleanButton = button.cloneNode(true);
-  cleanButton.querySelectorAll('.ripple').forEach(el => el.remove());
-  const original = cleanButton.innerHTML;
-  button.disabled = true;
-  button.classList.add('is-loading');
-  button.setAttribute('aria-busy', 'true');
-  button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span aria-live="polite">${esc(busyText)}</span>`;
-  try { return await action(); }
-  finally {
-    button.innerHTML = original;
-    button.disabled = false;
-    button.classList.remove('is-loading');
-    button.removeAttribute('aria-busy');
-  }
-}
-const submitButton = e => e.submitter || e.currentTarget.querySelector('button[type="submit"],button:not([type])');
-
-/* ---------- вход ---------- */
-async function doLogin(e) {
-  e.preventDefault();
-  S.url = $('#lUrl').value.trim(); S.key = $('#lKey').value;
-  $('#lErr').textContent = '';
-  await withButton(submitButton(e), 'Проверяем доступ…', async () => {
+  <!DOCTYPE html>
+  <html lang="ru">
+  <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Админка — Давлатов Академия</title>
+  <meta name="robots" content="noindex,nofollow">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Cormorant+Garamond:wght@600;700&display=swap" rel="stylesheet">
+  <script>
     try {
-      await api('adminPing');
-      sessionStorage.setItem('adm', JSON.stringify({ url: S.url, key: S.key }));
-      localStorage.setItem('admUrl', S.url);
-      await start();
+      const savedTheme = localStorage.getItem('adminTheme');
+      document.documentElement.dataset.theme = savedTheme === 'light' ? 'light' : 'dark';
+    } catch (e) {
+      document.documentElement.dataset.theme = 'dark';
+    }
+  </script>
+  <style>
+  :root{--bg:#12121a;--panel:#1a1a24;--panel2:#212130;--line:#2c2c3e;--text:#ecebf2;--mute:#8c8ba1;--gold:#C9A84C;--green:#2ECC71;--yellow:#F1C40F;--red:#E74C3C;--r:12px}
+  html[data-theme="light"]{--bg:#f4f6fb;--panel:#fff;--panel2:#f0f3f9;--line:#e2e7f0;--text:#20283a;--mute:#778198;--gold:#8b681f;--green:#198754;--yellow:#8b6300;--red:#c43d4d}
+  html[data-theme="light"] body{background:radial-gradient(ellipse at 85% 0%,#e8eefb 0,transparent 42%),var(--bg)}
+  html[data-theme="light"] aside{background:#fff;box-shadow:8px 0 30px #23345b0a}
+  html[data-theme="light"] .card,html[data-theme="light"] .stat,html[data-theme="light"] .tbl,html[data-theme="light"] .panel{box-shadow:0 8px 28px #26375a0a}
+  html[data-theme="light"] nav button.on{background:#f8f2e4;color:#8b6718;box-shadow:inset 3px 0 #c39b40}
+  html[data-theme="light"] nav button:hover,html[data-theme="light"] .btn.ghost:hover{background:#f6f7fb}
+  html[data-theme="light"] tbody tr:hover{background:#f7f9fd}
+  html[data-theme="light"] .badge.active{background:#e8f6ee;color:#177647}
+  html[data-theme="light"] .badge.pending{background:#fff5d8;color:#8a6500}
+  html[data-theme="light"] .badge.denied{background:#ffedef;color:#b72f40}
+  html[data-theme="light"] .chip{background:#f4f6fb;border-color:#e4e9f1;color:#566078}
+  html[data-theme="light"] .dot{box-shadow:0 0 0 3px #2ecc7122}
+  html[data-theme="light"] input,html[data-theme="light"] select,html[data-theme="light"] textarea{background:#fff;border-color:#dfe5ef}
+  html[data-theme="light"] .btn{background:linear-gradient(135deg,#d5b45e,#bd9136);color:#241b09}
+  html[data-theme="light"] .btn.danger{background:#fff7f8;border-color:#f1d2d7;color:#bd3646}
+  html[data-theme="light"] .lesson-h{color:#8f6b20}
+  html[data-theme="light"] .bar{background:#edf0f6}html[data-theme="light"] .bar i{background:linear-gradient(90deg,#d5b45e,#a77b19)}
+  html[data-theme="light"] .col i{background:linear-gradient(180deg,#d8bb70,#ad842c)}
+  html[data-theme="light"] .met.on{background:#faf6eb;border-bottom-color:#b88c32}
+  html[data-theme="light"] .seg button.on{color:#8f6b20;border-color:#b88c32}
+  html[data-theme="light"] #toast{background:#fff;border-color:#d1ad56;box-shadow:0 8px 24px #26375a18}
+  *{box-sizing:border-box;margin:0}
+  body{font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;min-height:100vh}
+  h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;font-weight:700}
+  button,input,select,textarea{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+  button{position:relative;overflow:hidden;-webkit-tap-highlight-color:transparent;transition:transform .12s ease,filter .15s,background .15s,border-color .15s,color .15s,box-shadow .15s}
+  button:hover:not(:disabled){transform:translateY(-1px)}
+  button:active:not(:disabled){transform:translateY(0) scale(.96)}
+  nav button:hover:not(:disabled),.met:hover:not(:disabled),.seg button:hover:not(:disabled){transform:none}
+  .btn:hover:not(:disabled){box-shadow:0 4px 14px #c9a84c33}
+  button:disabled{opacity:.6;cursor:wait}
+  .ripple{position:absolute;border-radius:50%;background:currentColor;opacity:.3;transform:scale(0);animation:rip .55s ease-out forwards;pointer-events:none}
+  @keyframes rip{to{transform:scale(1);opacity:0}}
+  .modal{animation:fadein .18s ease}.modal .card{animation:pop .22s ease}
+  @keyframes fadein{from{opacity:0}}
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+  .hidden{display:none!important}
+
+  /* login */
+  #login{min-height:100vh;display:grid;place-items:center;padding:20px}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:28px;width:100%;max-width:420px}
+  .card h1{font-size:32px;color:var(--gold);margin-bottom:4px}
+  .card p{color:var(--mute);margin-bottom:20px}
+  label{display:block;font-size:12px;color:var(--mute);margin:14px 0 6px}
+  input,select,textarea{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+  input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
+  .btn{background:var(--gold);color:#1a1405;border:0;border-radius:8px;padding:10px 18px;font-weight:700}
+  .btn:hover{filter:brightness(1.1)}
+  .btn.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+  .btn.ghost:hover{border-color:var(--gold);color:var(--gold)}
+  .btn.danger{background:transparent;color:var(--red);border:1px solid #5a2a2a}
+  .btn.sm{padding:6px 10px;font-size:12px}
+  .err{color:var(--red);margin-top:12px;min-height:18px}
+
+  /* layout */
+  #app{display:grid;grid-template-columns:230px 1fr;min-height:100vh}
+  aside{background:var(--panel);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column}
+  .brand{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold);padding:0 10px 4px;font-weight:700;line-height:1.1}
+  .brand small{display:block;font-family:Manrope;font-size:11px;color:var(--mute);font-weight:500;margin-top:4px}
+  nav{margin-top:26px;display:flex;flex-direction:column;gap:4px}
+  nav button{background:none;border:0;text-align:left;padding:10px 12px;border-radius:8px;color:var(--mute);font-weight:600}
+  nav button:hover{background:var(--panel2);color:var(--text)}
+  nav button.on{background:var(--panel2);color:var(--gold);box-shadow:inset 3px 0 var(--gold)}
+  .side-foot{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+  main{padding:28px 32px;max-width:1200px;width:100%}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+  .top h2{font-size:32px}
+  .tools{display:flex;gap:8px;flex-wrap:wrap}
+  .tools input,.tools select{width:auto;min-width:160px}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+  .stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+  .stat b{display:block;font-size:30px;font-family:'Cormorant Garamond',serif}
+  .stat span{color:var(--mute);font-size:12px}
+  .stat.gold b{color:var(--gold)}.stat.g b{color:var(--green)}.stat.y b{color:var(--yellow)}.stat.r b{color:var(--red)}
+
+  /* table */
+  .tbl{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);overflow-x:auto}
+  table{width:100%;border-collapse:collapse;min-width:720px}
+  th{text-align:left;color:var(--mute);font-weight:600;font-size:12px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+  tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#1e1e2b}
+  .sub{color:var(--mute);font-size:12px}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
+  .badge.active{background:#0f3d2a;color:var(--green)}
+  .badge.pending{background:#3d3200;color:var(--yellow)}
+  .badge.denied{background:#3d0f0f;color:var(--red)}
+  .chip{display:inline-block;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:2px 8px;margin:2px 3px 2px 0;font-size:12px}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--green);margin-right:6px;box-shadow:0 0 0 3px #2ecc7133}
+  .acts{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
+  .empty{padding:40px;text-align:center;color:var(--mute)}
+  .lesson-h{margin:22px 0 10px;font-size:24px;color:var(--gold)}
+
+  /* modal */
+  .modal{position:fixed;inset:0;background:#000a;display:grid;place-items:center;padding:16px;z-index:10;overflow-y:auto}
+  .modal .card{max-width:520px;margin:auto}
+  .modal h3{font-size:26px;margin-bottom:6px}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .lessons{display:flex;flex-wrap:wrap;gap:8px}
+  .lessons label{margin:0;display:flex;align-items:center;gap:6px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;color:var(--text);font-size:13px}
+  .lessons input{width:auto}
+  .lessons label:has(input:checked){border-color:var(--gold);color:var(--gold)}
+  .foot{display:flex;justify-content:flex-end;gap:8px;margin-top:22px}
+  #toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--gold);padding:10px 18px;border-radius:99px;z-index:20;transition:opacity .2s}
+  .bar{height:6px;background:var(--bg);border-radius:9px;overflow:hidden;min-width:100px}
+  .bar i{display:block;height:100%;background:var(--gold)}
+
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:22px}
+  .panel h3{font-size:22px;margin-bottom:14px}
+  .cols{display:flex;align-items:flex-end;gap:10px;height:200px}
+  .col{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:5px;min-width:0}
+  .col i{display:block;width:100%;max-width:48px;background:linear-gradient(var(--gold),#8a7230);border-radius:6px 6px 0 0;min-height:3px}
+  .col b{font-size:12px}.col span{font-size:11px;color:var(--mute);white-space:nowrap}
+  .mets{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:16px}
+  .met{background:none;border:0;border-right:1px solid var(--line);border-bottom:3px solid transparent;padding:14px 16px;text-align:left}
+  .met:last-child{border-right:0}
+  .met.on{background:var(--panel2);border-bottom-color:var(--gold)}
+  .met b{display:block;font-size:30px;font-family:'Cormorant Garamond',serif}
+  .met span{font-size:12px;color:var(--mute)}
+  .up{color:var(--green)}.dn{color:var(--red)}
+  .chart{position:relative}
+  .tip{position:absolute;pointer-events:none;background:var(--panel2);border:1px solid var(--line);padding:6px 10px;border-radius:8px;font-size:12px;transform:translate(-50%,-120%);white-space:nowrap}
+  .g2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+  .rank .it{display:flex;align-items:center;gap:10px;margin:12px 0}
+  .rank .it span{width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .rank .it .bar{flex:1}
+  .seg button{background:var(--bg);border:1px solid var(--line);color:var(--mute);padding:7px 12px}
+  .seg button:first-child{border-radius:8px 0 0 8px}.seg button:last-child{border-radius:0 8px 8px 0}
+  .seg button.on{color:var(--gold);border-color:var(--gold)}
+  @media(max-width:820px){.g2{grid-template-columns:1fr}.met b{font-size:22px}
+
+  #app{grid-template-columns:1fr}
+  aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:12px}
+  nav{flex-direction:row;margin:0;flex:1;overflow-x:auto}
+  .side-foot{flex-direction:row;margin:0}
+  .brand small{display:none}
+  main{padding:18px 14px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}.ripple,.modal,.modal .card{animation:none!important}}
+
+  .ripple{color:#fff}
+  #view{animation:view-in .26s ease both}
+  @keyframes view-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+  .loading-card{height:94px;border-radius:var(--r);background:linear-gradient(100deg,var(--line) 25%,var(--panel2) 45%,var(--line) 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
+  .theme-toggle{position:fixed;z-index:30;top:18px;right:18px;width:42px;height:42px;border:1px solid var(--line);border-radius:50%;background:var(--panel);color:var(--text);display:grid;place-items:center;box-shadow:0 8px 24px #0002;font-size:18px}
+  .theme-toggle:hover{border-color:var(--gold);color:var(--gold)}
+  .theme-toggle svg{width:20px;height:20px}
+  .skeleton{border-radius:7px;background:linear-gradient(100deg,var(--line) 25%,var(--panel2) 45%,var(--line) 65%);background-size:220% 100%;animation:shimmer 1.25s ease-in-out infinite}
+  .skeleton-line{height:12px}.skeleton-title{height:26px;width:40%;margin-bottom:18px}.skeleton-stat{height:94px;border-radius:var(--r)}
+  .skeleton-table{height:360px;border-radius:var(--r);padding:18px}.skeleton-row{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1fr;gap:14px;margin:14px 0}.skeleton-row>i{height:12px}
+  .skeleton-chart{height:260px;border-radius:10px;position:relative;overflow:hidden}.skeleton-chart:after{content:"";position:absolute;left:7%;right:7%;bottom:20%;height:55%;border-radius:50% 50% 0 0;border-top:2px solid var(--line);transform:rotate(-4deg)}
+  @keyframes shimmer{to{background-position-x:-220%}}
+  tbody tr{animation:row-in .25s ease both}
+  tbody tr:nth-child(2){animation-delay:.025s}tbody tr:nth-child(3){animation-delay:.05s}tbody tr:nth-child(4){animation-delay:.075s}
+  @keyframes row-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+  @media(prefers-reduced-motion:reduce){#view,tbody tr,.loading-card,.skeleton{animation:none!important}}
+  .btn.is-loading{display:inline-flex;align-items:center;justify-content:center;cursor:wait;opacity:.82}
+  .spinner{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;vertical-align:-2px;margin-right:8px;animation:spin .7s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media(prefers-reduced-motion:reduce){.spinner{animation:none;border-right-color:currentColor}}
+  </style>
+  </head>
+  <body>
+
+  <button class="theme-toggle" id="themeToggle" type="button" aria-label="Переключить тему" title="Переключить тему"></button>
+
+  <!-- ВХОД -->
+  <div id="login">
+    <form class="card" onsubmit="doLogin(event)">
+      <h1>Давлатов Академия</h1>
+      <p>Вход в панель управления</p>
+      <label for="lUrl">Адрес Web App (Apps Script)</label>
+      <input id="lUrl" placeholder="https://script.google.com/macros/s/.../exec" required>
+      <label for="lKey">Секретный ключ администратора</label>
+      <input id="lKey" type="password" placeholder="ADMIN_API_KEY из Script Properties" required>
+      <div class="err" id="lErr"></div>
+      <button class="btn" style="width:100%;margin-top:6px">Войти</button>
+    </form>
+  </div>
+
+  <!-- ПРИЛОЖЕНИЕ -->
+  <div id="app" class="hidden">
+    <aside>
+      <div class="brand">Давлатов Академия<small>Панель администратора</small></div>
+      <nav>
+        <button data-tab="overview" class="on">Обзор</button>
+        <button data-tab="users">Ученики</button>
+        <button data-tab="videos">Уроки и видео</button>
+        <button data-tab="managers">Менеджеры</button>
+        <button data-tab="logs">Журнал</button>
+      </nav>
+      <div class="side-foot">
+        <button class="btn ghost sm" id="syncBtn">Синхронизировать Диск</button>
+        <button class="btn ghost sm" onclick="logout()">Выйти</button>
+      </div>
+    </aside>
+    <main id="view"></main>
+  </div>
+
+  <div id="modal" class="modal hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <script>
+  const S = { url:'', key:'', users:[], videos:[], managers:[], logs:[], lastViews:[], tab:'overview', q:'', st:'all', searchTimer:null };
+  const fmtDate = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '—';
+  const dateSortValue = d => {
+    const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : 0;
+  };
+  const $ = s => document.querySelector(s);
+  const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function setTheme(theme) {
+    document.documentElement.dataset.theme = theme;
+    try { localStorage.setItem('adminTheme', theme); } catch (e) {}
+    updateThemeButton();
+    if (S.tab === 'overview' && S.stats) vOverview();
+  }
+  function updateThemeButton() {
+    const light = document.documentElement.dataset.theme === 'light';
+    const button = $('#themeToggle');
+    if (!button) return;
+    button.innerHTML = light
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.66 6.34l1.41-1.41"/></svg>';
+    button.setAttribute('aria-label', light ? 'Включить темную тему' : 'Включить светлую тему');
+    button.title = light ? 'Темная тема' : 'Светлая тема';
+  }
+
+  function skeletonTable(rows = 5) {
+    return `<div class="skeleton-table skeleton">${`<div class="skeleton-row">${'<i class="skeleton"></i>'.repeat(5)}</div>`.repeat(rows)}</div>`;
+  }
+  function skeletonOverview() {
+    return `<div class="top"><div class="skeleton skeleton-title"></div></div>
+      <div class="stats">${'<div class="skeleton-stat skeleton"></div>'.repeat(7)}</div>
+      <div class="panel"><div class="skeleton skeleton-line" style="width:180px;margin-bottom:16px"></div><div class="skeleton-chart skeleton"></div></div>
+      <div class="panel"><div class="skeleton skeleton-line" style="width:220px;margin-bottom:16px"></div><div class="skeleton-chart skeleton"></div></div>`;
+  }
+  function showLoadingSkeleton() {
+    const titles = { overview:'Обзор', users:'Ученики', videos:'Уроки и видео', managers:'Менеджеры', logs:'Журнал' };
+    if (S.tab === 'overview') { $('#view').innerHTML = skeletonOverview(); return; }
+    if (S.tab === 'logs') { $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(7)}`; return; }
+    $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(S.tab === 'managers' ? 3 : 6)}`;
+  }
+
+  /* ---------- API ---------- */
+  async function api(action, params = {}) {
+    const body = { action, key: S.key };
+    for (const k in params) if (params[k] !== undefined && params[k] !== null) body[k] = params[k];
+    const r = await fetch(S.url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+      body: JSON.stringify(body),
+    });
+    let d;
+    try {
+      d = await r.json();
     } catch (err) {
-      $('#lErr').textContent = err.message === 'Failed to fetch'
-        ? 'Не удалось подключиться. Проверьте адрес и что доступ Web App — «Anyone».' : err.message;
+      throw new Error('Сервер вернул некорректный ответ. Проверьте адрес Web App и публикацию Apps Script.');
     }
-  });
-}
-function logout() { sessionStorage.removeItem('adm'); location.reload(); }
-
-async function start() {
-  $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
-  await reload();
-}
-async function reload(button) {
-  if (!S.users.length && !S.videos.length) {
-    showLoadingSkeleton();
-  } else {
-    showLoadingSkeleton();
+    if (!r.ok) throw new Error(`Ошибка HTTP ${r.status}`);
+    if (!d.ok) throw new Error(d.error === 'bad key' ? 'Неверный ключ администратора' : (d.error || 'Ошибка сервера'));
+    return d;
   }
-  return withButton(button, 'Обновляем…', async () => {
-    try {
-      const [u, v, m] = await Promise.all([api('adminListUsers'), api('adminListVideos'), api('adminListManagers')]);
-      S.users = u.users; S.videos = v.videos; S.managers = m.managers; S.stats = null;
-      render();
-    } catch (err) { $('#view').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; }
-  });
-}
-
-/* ---------- утилиты ---------- */
-const lessonIds = () => [...new Set(S.videos.map(v => v.lessonId))].filter(Boolean).sort((a, b) => a - b);
-const lessonLabel = id => {
-  const title = S.videos.find(v => v.lessonId === id && String(v.title || '').trim());
-  if (!title) return `Урок ${id}`;
-  const words = String(title.title).trim().split(/\s+/).slice(0, 2).join(' ');
-  return words.length > 24 ? words.slice(0, 23).trimEnd() + '…' : words;
-};
-const isOnline = u => u.lastSeen && (Date.now() - new Date(u.lastSeen).getTime()) < 3 * 60 * 1000;
-const stLabel = { active: 'Активен', pending: 'Ожидает', denied: 'Закрыт' };
-const badge = s => `<span class="badge ${esc(s)}">${stLabel[s] || esc(s || '—')}</span>`;
-const chips = a => a.length ? a.map(n => `<span class="chip">${esc(lessonLabel(n))}</span>`).join('') : '<span class="sub">нет</span>';
-
-/* ---------- отрисовка ---------- */
-document.querySelectorAll('nav button').forEach(b => b.onclick = async () => {
-  S.tab = b.dataset.tab;
-  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
-  await withButton(b, 'Загружаем…', async () => {
-    if (S.tab === 'logs') {
-      $('#view').innerHTML = `<div class="top"><h2>Журнал</h2></div>${skeletonTable(7)}`;
-      try { S.logs = (await api('adminLogs')).logs; }
-      catch (err) { $('#view').innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
+  function toast(t) {
+    const el = $('#toast'); el.textContent = t; el.classList.remove('hidden');
+    clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.add('hidden'), 2600);
+  }
+  async function withButton(button, busyText, action) {
+    if (!button) return action();
+    if (button.disabled) return;
+    const cleanButton = button.cloneNode(true);
+    cleanButton.querySelectorAll('.ripple').forEach(el => el.remove());
+    const original = cleanButton.innerHTML;
+    button.disabled = true;
+    button.classList.add('is-loading');
+    button.setAttribute('aria-busy', 'true');
+    button.innerHTML = `<span class="spinner" aria-hidden="true"></span><span aria-live="polite">${esc(busyText)}</span>`;
+    try { return await action(); }
+    finally {
+      button.innerHTML = original;
+      button.disabled = false;
+      button.classList.remove('is-loading');
+      button.removeAttribute('aria-busy');
     }
-    render();
+  }
+  const submitButton = e => e.submitter || e.currentTarget.querySelector('button[type="submit"],button:not([type])');
+
+  /* ---------- вход ---------- */
+  async function doLogin(e) {
+    e.preventDefault();
+    S.url = $('#lUrl').value.trim(); S.key = $('#lKey').value;
+    $('#lErr').textContent = '';
+    await withButton(submitButton(e), 'Проверяем доступ…', async () => {
+      try {
+        await api('adminPing');
+        sessionStorage.setItem('adm', JSON.stringify({ url: S.url, key: S.key }));
+        localStorage.setItem('admUrl', S.url);
+        await start(true);
+      } catch (err) {
+        $('#lErr').textContent = err.message === 'Failed to fetch'
+          ? 'Не удалось подключиться. Проверьте адрес и что доступ Web App — «Anyone».' : err.message;
+      }
+    });
+  }
+  function logout() { sessionStorage.removeItem('adm'); location.reload(); }
+
+  async function start(isAuthenticated = false) {
+    if (!isAuthenticated) {
+      try {
+        await api('adminPing');
+      } catch (err) {
+        sessionStorage.removeItem('adm');
+        S.key = '';
+        $('#lKey').value = '';
+        $('#lErr').textContent = err.message;
+        return;
+      }
+    }
+    $('#login').classList.add('hidden'); $('#app').classList.remove('hidden');
+    await reload();
+  }
+  async function reload(button) {
+    if (!S.users.length && !S.videos.length) {
+      showLoadingSkeleton();
+    } else {
+      showLoadingSkeleton();
+    }
+    return withButton(button, 'Обновляем…', async () => {
+      try {
+        const [u, v, m] = await Promise.all([api('adminListUsers'), api('adminListVideos'), api('adminListManagers')]);
+        S.users = u.users; S.videos = v.videos; S.managers = m.managers; S.stats = null;
+        render();
+      } catch (err) { $('#view').innerHTML = '<div class="empty">' + esc(err.message) + '</div>'; }
+    });
+  }
+
+  /* ---------- утилиты ---------- */
+  const lessonIds = () => [...new Set(S.videos.map(v => v.lessonId))].filter(Boolean).sort((a, b) => a - b);
+  const lessonLabel = id => {
+    const title = S.videos.find(v => v.lessonId === id && String(v.title || '').trim());
+    if (!title) return `Урок ${id}`;
+    const words = String(title.title).trim().split(/\s+/).slice(0, 2).join(' ');
+    return words.length > 24 ? words.slice(0, 23).trimEnd() + '…' : words;
+  };
+  const isOnline = u => u.lastSeen && (Date.now() - new Date(u.lastSeen).getTime()) < 3 * 60 * 1000;
+  const stLabel = { active: 'Активен', pending: 'Ожидает', denied: 'Закрыт' };
+  const badge = s => `<span class="badge ${esc(s)}">${stLabel[s] || esc(s || '—')}</span>`;
+  const chips = a => a.length ? a.map(n => `<span class="chip">${esc(lessonLabel(n))}</span>`).join('') : '<span class="sub">нет</span>';
+
+  /* ---------- отрисовка ---------- */
+  document.querySelectorAll('nav button').forEach(b => b.onclick = async () => {
+    S.tab = b.dataset.tab;
+    document.querySelectorAll('nav button').forEach(x => x.classList.toggle('on', x === b));
+    await withButton(b, 'Загружаем…', async () => {
+      if (S.tab === 'logs') {
+        $('#view').innerHTML = `<div class="top"><h2>Журнал</h2></div>${skeletonTable(7)}`;
+        try { await loadJournal(); }
+        catch (err) { $('#view').innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
+      }
+      if (S.tab !== 'logs') render();
+    });
   });
-});
-function render() { ({ overview: vOverview, users: vUsers, videos: vVideos, managers: vManagers, logs: vLogs })[S.tab](); }
+  function render() { ({ overview: vOverview, users: vUsers, videos: vVideos, managers: vManagers, logs: vLogs })[S.tab](); }
 
-/* ---------- аналитика ---------- */
-const money = v => (Number(v) || 0).toLocaleString('ru-RU');
-const daysLeft = u => u.expires ? Math.round((new Date(u.expires + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5) : null;
-const isExp = u => u.status === 'active' && daysLeft(u) !== null && daysLeft(u) < 0;
-const addMonths = (base, n) => { const d = new Date(base + 'T00:00:00'), day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() !== day) d.setDate(0); return d.toLocaleDateString('sv-SE'); };
-const badgeU = u => isExp(u) ? '<span class="badge denied">Истёк срок</span>' : badge(u.status);
-const expCell = u => { const l = daysLeft(u); if (l === null) return '<span class="sub">Без срока</span>';
-  const c = l < 0 ? 'var(--red)' : l <= 7 ? 'var(--yellow)' : 'var(--text)';
-  return `<span style="color:${c}">${fmtDate(u.expires)}</span><div class="sub">${l < 0 ? 'истёк' : l === 0 ? 'сегодня последний день' : 'осталось ' + l + ' дн.'}</div>`; };
-const today = () => new Date().toLocaleDateString('sv-SE');
-const nm = v => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
-function findDups(row) {
-  const email = nm($('#fEmail').value), login = nm($('#fLogin').value), name = nm($('#fName').value);
-  return S.users.filter(u => u.row !== row).map(u => {
-    const why = [];
-    if (email && (nm(u.email) === email || nm(u.login) === email)) why.push('почта');
-    if (login && (nm(u.login) === login || nm(u.email) === login)) why.push('логин');
-    if (name.length > 2 && nm(u.name) === name) why.push('имя');
-    return why.length ? { u, why } : null;
-  }).filter(Boolean);
-}
-function checkDup(row) {
-  const box = $('#dup'); if (!box) return;
-  const list = findDups(row);
-  box.innerHTML = list.map(({ u, why }) => {
-    const hard = why.includes('почта') || why.includes('логин');
-    return `<div style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid ${hard ? 'var(--red)' : 'var(--yellow)'};background:${hard ? '#3d0f0f55' : '#3d320055'}">
-      <b style="color:${hard ? 'var(--red)' : 'var(--yellow)'}">${hard ? 'Такой ученик уже есть' : 'Возможно, это уже существующий ученик'}</b>
-      <span class="sub"> · совпадение: ${why.join(', ')}</span>
-      <div style="margin-top:8px"><b>${esc(u.name || '—')}</b> ${badge(u.status)}<div class="sub">${esc(u.email || u.login)}</div>
-      <div style="margin-top:4px">${chips(u.lessons)}</div>
-      <div class="sub" style="margin-top:4px">Сумма: ${u.amount !== '' ? money(u.amount) : '—'} · Добавлен: ${esc(u.added || '—')}</div></div>
-      <button type="button" class="btn ghost sm" style="margin-top:10px" onclick="editUser(${u.row})">Открыть этого ученика</button></div>`;
-  }).join('');
-}
-const METRICS = { views: 'Просмотры', viewers: 'Зрители', logins: 'Входы' };
-const personName = who => { const w = String(who).toLowerCase(); const u = S.users.find(x => x.email.toLowerCase() === w || x.login.toLowerCase() === w); return (u && u.name) || who; };
-function setPeriod(n) { S.days = n; S.stats = null; vOverview(); }
-function setMetric(m) { S.metric = m; vOverview(); }
-async function loadStats(n) {
-  try { S.stats = { n, d: await api('adminStats', { days: n }) }; }
-  catch (e) { S.stats = { n, err: e.message }; }
-  S.loadingN = null;
-  if (S.tab === 'overview' && (S.days || 28) === n) vOverview();
-}
+  async function loadJournal() {
+    const [logs, views] = await Promise.all([
+      api('adminLogs'),
+      api('adminLatestViews'),
+    ]);
+    S.logs = logs.logs;
+    S.lastViews = views.views;
+    vLogs();
+  }
 
-function areaChart(el, pts, dates, label) {
-  const W = 800, H = 260, l = 34, r = 8, t = 12, b = 26, n = pts.length;
-  const styles = getComputedStyle(document.documentElement);
-  const gold = styles.getPropertyValue('--gold').trim();
-  const mute = styles.getPropertyValue('--mute').trim();
-  const line = styles.getPropertyValue('--line').trim();
-  const panel = styles.getPropertyValue('--panel').trim();
-  const top = Math.max(4, Math.ceil(Math.max(...pts) / 4) * 4);
-  const x = i => l + (n > 1 ? i * (W - l - r) / (n - 1) : 0), y = v => t + (H - t - b) * (1 - v / top);
-  let g = '';
-  for (let k = 0; k <= 4; k++) { const v = top * k / 4; g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end" fill="${mute}" font-size="11">${v}</text>`; }
-  const step = Math.ceil(n / 7);
-  dates.forEach((d, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" fill="${mute}" font-size="11">${d.slice(8)}.${d.slice(5, 7)}</text>`; });
-  const path = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
-  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gold}" stop-opacity=".35"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></linearGradient></defs>${g}
-    <path d="${path} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#ag)"/><path d="${path}" fill="none" stroke="${gold}" stroke-width="2.2" stroke-linejoin="round"/>
-    <line id="cl" y1="${t}" y2="${H - b}" stroke="${mute}" stroke-dasharray="3" opacity="0"/><circle id="cd" r="5" fill="${gold}" stroke="${panel}" stroke-width="2" opacity="0"/></svg><div class="tip hidden"></div>`;
-  const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cl = el.querySelector('#cl'), cd = el.querySelector('#cd');
-  svg.onmousemove = e => {
-    const rc = svg.getBoundingClientRect(), px = (e.clientX - rc.left) / rc.width * W;
-    const i = Math.max(0, Math.min(n - 1, Math.round((px - l) / (W - l - r) * (n - 1))));
-    cl.setAttribute('x1', x(i)); cl.setAttribute('x2', x(i)); cl.setAttribute('opacity', 1);
-    cd.setAttribute('cx', x(i)); cd.setAttribute('cy', y(pts[i])); cd.setAttribute('opacity', 1);
-    tip.classList.remove('hidden'); tip.style.left = (x(i) / W * rc.width) + 'px'; tip.style.top = (y(pts[i]) / H * rc.height) + 'px';
-    const d = dates[i]; tip.innerHTML = `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(0, 4)}<br><b>${label}: ${pts[i]}</b>`;
-  };
-  svg.onmouseleave = () => { tip.classList.add('hidden'); cl.setAttribute('opacity', 0); cd.setAttribute('opacity', 0); };
-}
+  /* ---------- аналитика ---------- */
+  const money = v => (Number(v) || 0).toLocaleString('ru-RU');
+  const daysLeft = u => u.expires ? Math.round((new Date(u.expires + 'T00:00:00') - new Date(today() + 'T00:00:00')) / 864e5) : null;
+  const isExp = u => u.status === 'active' && daysLeft(u) !== null && daysLeft(u) < 0;
+  const addMonths = (base, n) => { const d = new Date(base + 'T00:00:00'), day = d.getDate(); d.setMonth(d.getMonth() + n); if (d.getDate() !== day) d.setDate(0); return d.toLocaleDateString('sv-SE'); };
+  const badgeU = u => isExp(u) ? '<span class="badge denied">Истёк срок</span>' : badge(u.status);
+  const expCell = u => { const l = daysLeft(u); if (l === null) return '<span class="sub">Без срока</span>';
+    const c = l < 0 ? 'var(--red)' : l <= 7 ? 'var(--yellow)' : 'var(--text)';
+    return `<span style="color:${c}">${fmtDate(u.expires)}</span><div class="sub">${l < 0 ? 'истёк' : l === 0 ? 'сегодня последний день' : 'осталось ' + l + ' дн.'}</div>`; };
+  const today = () => new Date().toLocaleDateString('sv-SE');
+  const nm = v => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+  function findDups(row) {
+    const email = nm($('#fEmail').value), login = nm($('#fLogin').value), name = nm($('#fName').value);
+    return S.users.filter(u => u.row !== row).map(u => {
+      const why = [];
+      if (email && (nm(u.email) === email || nm(u.login) === email)) why.push('почта');
+      if (login && (nm(u.login) === login || nm(u.email) === login)) why.push('логин');
+      if (name.length > 2 && nm(u.name) === name) why.push('имя');
+      return why.length ? { u, why } : null;
+    }).filter(Boolean);
+  }
+  function checkDup(row) {
+    const box = $('#dup'); if (!box) return;
+    const list = findDups(row);
+    box.innerHTML = list.map(({ u, why }) => {
+      const hard = why.includes('почта') || why.includes('логин');
+      return `<div style="margin-top:12px;padding:12px;border-radius:10px;border:1px solid ${hard ? 'var(--red)' : 'var(--yellow)'};background:${hard ? '#3d0f0f55' : '#3d320055'}">
+        <b style="color:${hard ? 'var(--red)' : 'var(--yellow)'}">${hard ? 'Такой ученик уже есть' : 'Возможно, это уже существующий ученик'}</b>
+        <span class="sub"> · совпадение: ${why.join(', ')}</span>
+        <div style="margin-top:8px"><b>${esc(u.name || '—')}</b> ${badge(u.status)}<div class="sub">${esc(u.email || u.login)}</div>
+        <div style="margin-top:4px">${chips(u.lessons)}</div>
+        <div class="sub" style="margin-top:4px">Сумма: ${u.amount !== '' ? money(u.amount) : '—'} · Добавлен: ${esc(u.added || '—')}</div></div>
+        <button type="button" class="btn ghost sm" style="margin-top:10px" onclick="editUser(${u.row})">Открыть этого ученика</button></div>`;
+    }).join('');
+  }
+  const METRICS = { views: 'Просмотры', viewers: 'Зрители', logins: 'Входы' };
+  const personName = who => { const w = String(who).toLowerCase(); const u = S.users.find(x => x.email.toLowerCase() === w || x.login.toLowerCase() === w); return (u && u.name) || who; };
+  function setPeriod(n) { S.days = n; S.stats = null; vOverview(); }
+  function setMetric(m) { S.metric = m; vOverview(); }
+  async function loadStats(n) {
+    try { S.stats = { n, d: await api('adminStats', { days: n }) }; }
+    catch (e) { S.stats = { n, err: e.message }; }
+    S.loadingN = null;
+    if (S.tab === 'overview' && (S.days || 28) === n) vOverview();
+  }
 
-function vOverview() {
-  const c = s => S.users.filter(u => u.status === s).length;
-  const online = S.users.filter(isOnline);
-  const total = S.users.reduce((t, u) => t + (Number(u.amount) || 0), 0);
-  const ids = lessonIds();
-  const n = S.days || 28, m = S.metric || 'views';
-  const counts = ids.map(id => S.users.filter(u => u.status === 'active' && u.lessons.includes(id)).length);
-  const max = Math.max(1, ...counts);
-  const st = S.stats && S.stats.n === n ? S.stats : null;
-  if (!st && S.loadingN !== n) { S.loadingN = n; loadStats(n); }
-  const d = st && st.d;
-  const delta = k => { if (!d) return ''; const a = d.totals.cur[k], p = d.totals.prev[k]; if (!p) return a ? '<span class="up">новое</span>' : '';
-    const v = Math.round((a - p) / p * 100); return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%</span>`; };
-  const lessonViews = d ? d.lessons : {};
-  const mv = Math.max(1, ...ids.map(id => lessonViews[id] || 0));
-  $('#view').innerHTML = `
-  <div class="top"><h2>Обзор</h2><div class="tools"><button class="btn ghost" onclick="reload(this)">Обновить</button></div></div>
-  <div class="stats">
-    <div class="stat gold"><b>${S.users.length}</b><span>Всего учеников</span></div>
-    <div class="stat g"><b>${c('active')}</b><span>Активных</span></div>
-    <div class="stat r"><b>${S.users.filter(isExp).length}</b><span>Срок истёк</span></div>
-    <div class="stat y"><b>${c('pending')}</b><span>Ждут одобрения</span></div>
-    <div class="stat r"><b>${c('denied')}</b><span>Закрыт доступ</span></div>
-    <div class="stat"><b><span class="dot"></span>${online.length}</b><span>Смотрят сейчас</span></div>
-    <div class="stat gold"><b>${money(total)}</b><span>Сумма оплат</span></div>
-  </div>
-  ${c('pending') ? `<div class="panel"><h3>Новые заявки</h3>${S.users.filter(u => u.status === 'pending').map(u => `<div class="it" style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">
-    <span>${esc(u.name || u.email || u.login)} <span class="sub">${esc(u.email)}</span></span><button class="btn sm" onclick="editUser(${u.row})">Открыть доступ</button></div>`).join('')}</div>` : ''}
-  ${(() => { const L = S.users.filter(u => u.status === 'active' && daysLeft(u) !== null && daysLeft(u) <= 7).sort((a, b) => daysLeft(a) - daysLeft(b));
-    return L.length ? `<div class="panel"><h3>Заканчивается доступ</h3>${L.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap">
-      <span>${esc(u.name || u.email)} <span class="sub">${daysLeft(u) < 0 ? 'истёк ' + fmtDate(u.expires) : 'осталось ' + daysLeft(u) + ' дн. (до ' + fmtDate(u.expires) + ')'}</span></span>
-      <button class="btn sm" onclick="extend(${u.row},1,this)">Продлить на 1 мес</button></div>`).join('')}</div>` : ''; })()}
-  <div class="panel"><h3>Доступ по урокам</h3>
-    ${ids.length ? `<div class="cols">${ids.map((id, i) => `<div class="col" title="${esc(lessonLabel(id))}: ${counts[i]} учеников, ${S.videos.filter(v => v.lessonId === id).length} частей">
-      <b>${counts[i]}</b><i style="height:${counts[i] / max * 150}px"></i><span>${esc(lessonLabel(id))}</span></div>`).join('')}</div>
-    <div class="sub" style="margin-top:10px">Сколько активных учеников имеют доступ к уроку</div>` : '<div class="empty">Уроков пока нет</div>'}
-  </div>
-  <div class="panel">
-    <div class="top" style="margin-bottom:14px"><h3 style="margin:0">Аналитика</h3>
-      <div class="seg">${[7, 28, 90].map(k => `<button class="${k === n ? 'on' : ''}" ${S.loadingN ? 'disabled' : ''} onclick="setPeriod(${k})">${S.loadingN === k ? '<span class="spinner" aria-hidden="true"></span><span>Загружаем…</span>' : `${k} дн.`}</button>`).join('')}</div></div>
-    <div class="mets">${Object.keys(METRICS).map(k => `<button class="met ${k === m ? 'on' : ''}" onclick="setMetric('${k}')">
-      <span>${METRICS[k]}</span><b>${d ? d.totals.cur[k] : '<span class="skeleton skeleton-line" style="display:block;width:70px;height:26px;margin-top:4px"></span>'}</b>${delta(k)}</button>`).join('')}</div>
-    <div class="chart" id="chart">${!st ? '<div class="skeleton skeleton-chart"></div>' : st.err ? `<div class="empty">${esc(st.err)}<br><span class="sub">Проверьте, что в Code.gs добавлена функция adminStats и сделана новая версия деплоя.</span></div>` : ''}</div>
-    <div class="sub" style="margin-top:8px">Просмотр — запуск части урока. Сравнение с предыдущими ${n} дн.</div>
-  </div>
-  ${d ? `<div class="g2">
-    <div class="panel"><h3>Просмотры по урокам</h3><div class="rank">${ids.map(id => `<div class="it"><span title="${esc(lessonLabel(id))}">${esc(lessonLabel(id))}</span><div class="bar"><i style="width:${(lessonViews[id] || 0) / mv * 100}%"></i></div><b>${lessonViews[id] || 0}</b></div>`).join('') || '<div class="sub">Нет данных</div>'}</div></div>
-    <div class="panel"><h3>Самые активные ученики</h3><div class="rank">${d.top.length ? d.top.map(t => `<div class="it"><span title="${esc(t.who)}">${esc(personName(t.who))}</span><div class="bar"><i style="width:${t.views / d.top[0].views * 100}%"></i></div><b>${t.views}</b></div>`).join('') : '<div class="sub">За этот период просмотров нет</div>'}</div></div>
-  </div>` : ''}`;
-  if (d) { const cur = d.daily.slice(-n); areaChart($('#chart'), cur.map(o => o[m]), cur.map(o => o.date), METRICS[m]); }
-}
+  function areaChart(el, pts, dates, label) {
+    const W = 800, H = 260, l = 34, r = 8, t = 12, b = 26, n = pts.length;
+    const styles = getComputedStyle(document.documentElement);
+    const gold = styles.getPropertyValue('--gold').trim();
+    const mute = styles.getPropertyValue('--mute').trim();
+    const line = styles.getPropertyValue('--line').trim();
+    const panel = styles.getPropertyValue('--panel').trim();
+    const top = Math.max(4, Math.ceil(Math.max(...pts) / 4) * 4);
+    const x = i => l + (n > 1 ? i * (W - l - r) / (n - 1) : 0), y = v => t + (H - t - b) * (1 - v / top);
+    let g = '';
+    for (let k = 0; k <= 4; k++) { const v = top * k / 4; g += `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="${line}"/><text x="${l - 6}" y="${y(v) + 4}" text-anchor="end" fill="${mute}" font-size="11">${v}</text>`; }
+    const step = Math.ceil(n / 7);
+    dates.forEach((d, i) => { if (i % step === 0) g += `<text x="${x(i)}" y="${H - 7}" text-anchor="middle" fill="${mute}" font-size="11">${d.slice(8)}.${d.slice(5, 7)}</text>`; });
+    const path = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;display:block"><defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${gold}" stop-opacity=".35"/><stop offset="1" stop-color="${gold}" stop-opacity="0"/></linearGradient></defs>${g}
+      <path d="${path} L${x(n - 1)} ${y(0)} L${x(0)} ${y(0)}Z" fill="url(#ag)"/><path d="${path}" fill="none" stroke="${gold}" stroke-width="2.2" stroke-linejoin="round"/>
+      <line id="cl" y1="${t}" y2="${H - b}" stroke="${mute}" stroke-dasharray="3" opacity="0"/><circle id="cd" r="5" fill="${gold}" stroke="${panel}" stroke-width="2" opacity="0"/></svg><div class="tip hidden"></div>`;
+    const svg = el.querySelector('svg'), tip = el.querySelector('.tip'), cl = el.querySelector('#cl'), cd = el.querySelector('#cd');
+    svg.onmousemove = e => {
+      const rc = svg.getBoundingClientRect(), px = (e.clientX - rc.left) / rc.width * W;
+      const i = Math.max(0, Math.min(n - 1, Math.round((px - l) / (W - l - r) * (n - 1))));
+      cl.setAttribute('x1', x(i)); cl.setAttribute('x2', x(i)); cl.setAttribute('opacity', 1);
+      cd.setAttribute('cx', x(i)); cd.setAttribute('cy', y(pts[i])); cd.setAttribute('opacity', 1);
+      tip.classList.remove('hidden'); tip.style.left = (x(i) / W * rc.width) + 'px'; tip.style.top = (y(pts[i]) / H * rc.height) + 'px';
+      const d = dates[i]; tip.innerHTML = `${d.slice(8)}.${d.slice(5, 7)}.${d.slice(0, 4)}<br><b>${label}: ${pts[i]}</b>`;
+    };
+    svg.onmouseleave = () => { tip.classList.add('hidden'); cl.setAttribute('opacity', 0); cd.setAttribute('opacity', 0); };
+  }
 
-function vUsers() {
-  const q = S.q.toLowerCase();
-  const list = S.users.filter(u => (S.st === 'all' || (S.st === 'expired' ? isExp(u) : u.status === S.st)) && (!S.mg || S.mg === 'all' || u.manager === S.mg) &&
-    (!q || [u.name, u.email, u.login, u.comment].join(' ').toLowerCase().includes(q)))
-    .sort((a, b) => dateSortValue(b.added) - dateSortValue(a.added) || b.row - a.row);
-  $('#view').innerHTML = `
-  <div class="top"><h2>Ученики</h2><div class="tools">
-    <input id="q" placeholder="Поиск по имени или почте" value="${esc(S.q)}">
-    <select id="st"><option value="all">Все статусы</option><option value="active">Активные</option><option value="pending">Ожидают</option><option value="denied">Закрытые</option><option value="expired">Истёк срок</option></select>
-    <select id="mg"><option value="all">Все менеджеры</option>${S.managers.map(m => `<option>${esc(m)}</option>`).join('')}</select>
-    <button class="btn" onclick="editUser(0)">Добавить ученика</button></div></div>
-  <div class="tbl"><table><thead><tr><th>Ученик</th><th>Статус</th><th>Доступные уроки</th><th>Менеджер</th><th>Сумма</th><th>Добавлен</th><th>Доступ до</th><th>Последний вход</th><th></th></tr></thead><tbody>
-  ${list.length ? list.map(u => `<tr>
-    <td>${isOnline(u) ? '<span class="dot" title="Смотрит сейчас"></span>' : ''}<b>${esc(u.name || '—')}</b><div class="sub">${esc(u.email || u.login)}</div>${u.comment ? `<div class="sub">${esc(u.comment)}</div>` : ''}</td>
-    <td>${badgeU(u)}</td><td>${chips(u.lessons)}</td><td>${esc(u.manager || '—')}</td><td>${u.amount !== '' ? money(u.amount) : '<span class="sub">—</span>'}</td><td class="sub">${fmtDate(u.added)}</td><td>${expCell(u)}</td><td class="sub">${esc(u.lastLogin || '—')}</td>
-    <td><div class="acts">
-      ${u.status === 'pending' ? `<button class="btn sm" onclick="quick(${u.row},'active',this)">Одобрить</button>` : ''}
-      ${u.status === 'active' ? `<button class="btn ghost sm" onclick="quick(${u.row},'denied',this)">Закрыть</button>` : ''}
-      ${u.status === 'denied' ? `<button class="btn ghost sm" onclick="quick(${u.row},'active',this)">Открыть</button>` : ''}
-      ${u.expires ? `<button class="btn ghost sm" onclick="extend(${u.row},1,this)">+1 мес</button>` : ''}
-      <button class="btn ghost sm" onclick="editUser(${u.row})">Изменить</button>
-      <button class="btn danger sm" onclick="delUser(${u.row})">Удалить</button></div></td></tr>`).join('')
-    : '<tr><td colspan="9" class="empty">Никого не найдено</td></tr>'}
-  </tbody></table></div>`;
-  $('#st').value = S.st; $('#mg').value = S.mg || 'all';
-  $('#mg').onchange = e => { S.mg = e.target.value; vUsers(); };
-  $('#q').oninput = e => {
-    S.q = e.target.value;
-    clearTimeout(S.searchTimer);
-    S.searchTimer = setTimeout(() => {
-      if (S.tab !== 'users') return;
-      const p = $('#q').selectionStart;
-      vUsers();
-      const n = $('#q'); n.focus(); n.setSelectionRange(p, p);
-    }, 120);
-  };
-  $('#st').onchange = e => { S.st = e.target.value; vUsers(); };
-}
+  function vOverview() {
+    const c = s => S.users.filter(u => u.status === s).length;
+    const online = S.users.filter(isOnline);
+    const total = S.users.reduce((t, u) => t + (Number(u.amount) || 0), 0);
+    const ids = lessonIds();
+    const n = S.days || 28, m = S.metric || 'views';
+    const counts = ids.map(id => S.users.filter(u => u.status === 'active' && u.lessons.includes(id)).length);
+    const max = Math.max(1, ...counts);
+    const st = S.stats && S.stats.n === n ? S.stats : null;
+    if (!st && S.loadingN !== n) { S.loadingN = n; loadStats(n); }
+    const d = st && st.d;
+    const delta = k => { if (!d) return ''; const a = d.totals.cur[k], p = d.totals.prev[k]; if (!p) return a ? '<span class="up">новое</span>' : '';
+      const v = Math.round((a - p) / p * 100); return `<span class="${v >= 0 ? 'up' : 'dn'}">${v >= 0 ? '▲' : '▼'} ${Math.abs(v)}%</span>`; };
+    const lessonViews = d ? d.lessons : {};
+    const mv = Math.max(1, ...ids.map(id => lessonViews[id] || 0));
+    $('#view').innerHTML = `
+    <div class="top"><h2>Обзор</h2><div class="tools"><button class="btn ghost" onclick="reload(this)">Обновить</button></div></div>
+    <div class="stats">
+      <div class="stat gold"><b>${S.users.length}</b><span>Всего учеников</span></div>
+      <div class="stat g"><b>${c('active')}</b><span>Активных</span></div>
+      <div class="stat r"><b>${S.users.filter(isExp).length}</b><span>Срок истёк</span></div>
+      <div class="stat y"><b>${c('pending')}</b><span>Ждут одобрения</span></div>
+      <div class="stat r"><b>${c('denied')}</b><span>Закрыт доступ</span></div>
+      <div class="stat"><b><span class="dot"></span>${online.length}</b><span>Смотрят сейчас</span></div>
+      <div class="stat gold"><b>${money(total)}</b><span>Сумма оплат</span></div>
+    </div>
+    ${c('pending') ? `<div class="panel"><h3>Новые заявки</h3>${S.users.filter(u => u.status === 'pending').map(u => `<div class="it" style="display:flex;justify-content:space-between;align-items:center;margin:8px 0">
+      <span>${esc(u.name || u.email || u.login)} <span class="sub">${esc(u.email)}</span></span><button class="btn sm" onclick="editUser(${u.row})">Открыть доступ</button></div>`).join('')}</div>` : ''}
+    ${(() => { const L = S.users.filter(u => u.status === 'active' && daysLeft(u) !== null && daysLeft(u) <= 7).sort((a, b) => daysLeft(a) - daysLeft(b));
+      return L.length ? `<div class="panel"><h3>Заканчивается доступ</h3>${L.map(u => `<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0;flex-wrap:wrap">
+        <span>${esc(u.name || u.email)} <span class="sub">${daysLeft(u) < 0 ? 'истёк ' + fmtDate(u.expires) : 'осталось ' + daysLeft(u) + ' дн. (до ' + fmtDate(u.expires) + ')'}</span></span>
+        <button class="btn sm" onclick="extend(${u.row},1,this)">Продлить на 1 мес</button></div>`).join('')}</div>` : ''; })()}
+    <div class="panel"><h3>Доступ по урокам</h3>
+      ${ids.length ? `<div class="cols">${ids.map((id, i) => `<div class="col" title="${esc(lessonLabel(id))}: ${counts[i]} учеников, ${S.videos.filter(v => v.lessonId === id).length} частей">
+        <b>${counts[i]}</b><i style="height:${counts[i] / max * 150}px"></i><span>${esc(lessonLabel(id))}</span></div>`).join('')}</div>
+      <div class="sub" style="margin-top:10px">Сколько активных учеников имеют доступ к уроку</div>` : '<div class="empty">Уроков пока нет</div>'}
+    </div>
+    <div class="panel">
+      <div class="top" style="margin-bottom:14px"><h3 style="margin:0">Аналитика</h3>
+        <div class="seg">${[7, 28, 90].map(k => `<button class="${k === n ? 'on' : ''}" ${S.loadingN ? 'disabled' : ''} onclick="setPeriod(${k})">${S.loadingN === k ? '<span class="spinner" aria-hidden="true"></span><span>Загружаем…</span>' : `${k} дн.`}</button>`).join('')}</div></div>
+      <div class="mets">${Object.keys(METRICS).map(k => `<button class="met ${k === m ? 'on' : ''}" onclick="setMetric('${k}')">
+        <span>${METRICS[k]}</span><b>${d ? d.totals.cur[k] : '<span class="skeleton skeleton-line" style="display:block;width:70px;height:26px;margin-top:4px"></span>'}</b>${delta(k)}</button>`).join('')}</div>
+      <div class="chart" id="chart">${!st ? '<div class="skeleton skeleton-chart"></div>' : st.err ? `<div class="empty">${esc(st.err)}<br><span class="sub">Проверьте, что в Code.gs добавлена функция adminStats и сделана новая версия деплоя.</span></div>` : ''}</div>
+      <div class="sub" style="margin-top:8px">Просмотр — запуск части урока. Сравнение с предыдущими ${n} дн.</div>
+    </div>
+    ${d ? `<div class="g2">
+      <div class="panel"><h3>Просмотры по урокам</h3><div class="rank">${ids.map(id => `<div class="it"><span title="${esc(lessonLabel(id))}">${esc(lessonLabel(id))}</span><div class="bar"><i style="width:${(lessonViews[id] || 0) / mv * 100}%"></i></div><b>${lessonViews[id] || 0}</b></div>`).join('') || '<div class="sub">Нет данных</div>'}</div></div>
+      <div class="panel"><h3>Самые активные ученики</h3><div class="rank">${d.top.length ? d.top.map(t => `<div class="it"><span title="${esc(t.who)}">${esc(personName(t.who))}</span><div class="bar"><i style="width:${t.views / d.top[0].views * 100}%"></i></div><b>${t.views}</b></div>`).join('') : '<div class="sub">За этот период просмотров нет</div>'}</div></div>
+    </div>` : ''}`;
+    if (d) { const cur = d.daily.slice(-n); areaChart($('#chart'), cur.map(o => o[m]), cur.map(o => o.date), METRICS[m]); }
+  }
 
-function vVideos() {
-  const ids = lessonIds();
-  $('#view').innerHTML = `
-  <div class="top"><h2>Уроки и видео</h2><button class="btn" onclick="editVideo(0)">Добавить видео</button></div>
-  ${ids.length ? ids.map(id => `<h3 class="lesson-h">${esc(lessonLabel(id))}</h3><div class="tbl"><table><thead><tr><th>Часть</th><th>Название</th><th>Drive File ID</th><th></th></tr></thead><tbody>
-    ${S.videos.filter(v => v.lessonId === id).sort((a, b) => a.part - b.part).map(v => `<tr>
-      <td>${v.part}</td><td>${esc(v.title || '—')}</td><td class="sub">${esc(v.fileId)}</td>
-      <td><div class="acts"><button class="btn ghost sm" onclick="editVideo(${v.row})">Изменить</button>
-      <button class="btn danger sm" onclick="delVideo(${v.row})">Удалить</button></div></td></tr>`).join('')}
-    </tbody></table></div>`).join('') : '<div class="tbl"><div class="empty">Видео пока нет. Нажмите «Добавить видео».</div></div>'}`;
-}
-
-function vLogs() {
-  $('#view').innerHTML = `<div class="top"><h2>Журнал</h2><span class="sub">Последние 300 записей</span></div>
-  <div class="tbl"><table><thead><tr><th>Время</th><th>Кто</th><th>Действие</th></tr></thead><tbody>
-  ${S.logs.length ? S.logs.map(l => `<tr><td class="sub" style="white-space:nowrap">${esc(l.time)}</td><td>${esc(l.who)}</td><td>${esc(l.action)}</td></tr>`).join('')
-    : '<tr><td colspan="3" class="empty">Записей нет</td></tr>'}</tbody></table></div>`;
-}
-
-function vManagers() {
-  $('#view').innerHTML = `<div class="top"><div><h2>Менеджеры</h2><span class="sub">Назначайте менеджеров ученикам и поддерживайте список в актуальном состоянии</span></div></div>
-    <div class="panel"><h3>Добавить менеджера</h3><form class="tools" onsubmit="addManager(event)">
-      <input id="managerName" maxlength="80" required placeholder="Имя и фамилия менеджера" style="min-width:240px">
-      <button class="btn">Добавить</button></form></div>
-    <div class="tbl"><table><thead><tr><th>Менеджер</th><th>Ученики</th><th></th></tr></thead><tbody>
-      ${S.managers.length ? S.managers.map(name => {
-        const assigned = S.users.filter(u => String(u.manager || '').toLocaleLowerCase() === name.toLocaleLowerCase()).length;
-        return `<tr><td><b>${esc(name)}</b></td><td>${assigned}</td><td><div class="acts"><button class="btn danger sm" onclick="delManager('${encodeURIComponent(name)}',${assigned})">Удалить</button></div></td></tr>`;
-      }).join('') : '<tr><td colspan="3" class="empty">Менеджеров пока нет</td></tr>'}
+  function vUsers() {
+    const q = S.q.toLowerCase();
+    const list = S.users.filter(u => (S.st === 'all' || (S.st === 'expired' ? isExp(u) : u.status === S.st)) && (!S.mg || S.mg === 'all' || u.manager === S.mg) &&
+      (!q || [u.name, u.email, u.login, u.comment].join(' ').toLowerCase().includes(q)))
+      .sort((a, b) => dateSortValue(b.added) - dateSortValue(a.added) || b.row - a.row);
+    $('#view').innerHTML = `
+    <div class="top"><h2>Ученики</h2><div class="tools">
+      <input id="q" placeholder="Поиск по имени или почте" value="${esc(S.q)}">
+      <select id="st"><option value="all">Все статусы</option><option value="active">Активные</option><option value="pending">Ожидают</option><option value="denied">Закрытые</option><option value="expired">Истёк срок</option></select>
+      <select id="mg"><option value="all">Все менеджеры</option>${S.managers.map(m => `<option>${esc(m)}</option>`).join('')}</select>
+      <button class="btn" onclick="editUser(0)">Добавить ученика</button></div></div>
+    <div class="tbl"><table><thead><tr><th>Ученик</th><th>Статус</th><th>Доступные уроки</th><th>Менеджер</th><th>Сумма</th><th>Добавлен</th><th>Доступ до</th><th>Последний вход</th><th></th></tr></thead><tbody>
+    ${list.length ? list.map(u => `<tr>
+      <td>${isOnline(u) ? '<span class="dot" title="Смотрит сейчас"></span>' : ''}<b>${esc(u.name || '—')}</b><div class="sub">${esc(u.email || u.login)}</div>${u.comment ? `<div class="sub">${esc(u.comment)}</div>` : ''}</td>
+      <td>${badgeU(u)}</td><td>${chips(u.lessons)}</td><td>${esc(u.manager || '—')}</td><td>${u.amount !== '' ? money(u.amount) : '<span class="sub">—</span>'}</td><td class="sub">${fmtDate(u.added)}</td><td>${expCell(u)}</td><td class="sub">${esc(u.lastLogin || '—')}</td>
+      <td><div class="acts">
+        ${u.status === 'pending' ? `<button class="btn sm" onclick="quick(${u.row},'active',this)">Одобрить</button>` : ''}
+        ${u.status === 'active' ? `<button class="btn ghost sm" onclick="quick(${u.row},'denied',this)">Закрыть</button>` : ''}
+        ${u.status === 'denied' ? `<button class="btn ghost sm" onclick="quick(${u.row},'active',this)">Открыть</button>` : ''}
+        ${u.expires ? `<button class="btn ghost sm" onclick="extend(${u.row},1,this)">+1 мес</button>` : ''}
+        <button class="btn ghost sm" onclick="editUser(${u.row})">Изменить</button>
+        <button class="btn danger sm" onclick="delUser(${u.row})">Удалить</button></div></td></tr>`).join('')
+      : '<tr><td colspan="9" class="empty">Никого не найдено</td></tr>'}
     </tbody></table></div>`;
-}
-async function addManager(e) {
-  e.preventDefault();
-  const name = $('#managerName').value.trim();
-  if (name.length < 2) return toast('Имя менеджера должно содержать минимум 2 символа');
-  return run(() => api('adminAddManager', { name }), 'Менеджер добавлен', submitButton(e), 'Добавляем…');
-}
-function delManager(encodedName, assigned) {
-  const name = decodeURIComponent(encodedName);
-  openModal(`<div class="card"><h3>Удалить менеджера?</h3><p>${esc(name)} будет удалён из списка.${assigned ? ` Сначала переназначьте ${assigned} учеников.` : ''}</p>
-    <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes" ${assigned ? 'disabled' : ''}>Удалить</button></div></div>`);
-  if (!assigned) $('#yes').onclick = e => run(() => api('adminDeleteManager', { name }), 'Менеджер удалён', e.currentTarget, 'Удаляем…');
-}
+    $('#st').value = S.st; $('#mg').value = S.mg || 'all';
+    $('#mg').onchange = e => { S.mg = e.target.value; vUsers(); };
+    $('#q').oninput = e => {
+      S.q = e.target.value;
+      clearTimeout(S.searchTimer);
+      S.searchTimer = setTimeout(() => {
+        if (S.tab !== 'users') return;
+        const p = $('#q').selectionStart;
+        vUsers();
+        const n = $('#q'); n.focus(); n.setSelectionRange(p, p);
+      }, 120);
+    };
+    $('#st').onchange = e => { S.st = e.target.value; vUsers(); };
+  }
 
-/* ---------- модальные окна ---------- */
-function openModal(html) { const m = $('#modal'); m.innerHTML = html; m.classList.remove('hidden'); m.onclick = e => { if (e.target === m) closeModal(); }; }
-function closeModal() { $('#modal').classList.add('hidden'); }
-async function run(fn, ok, button, busyText = 'Сохраняем…') {
-  return withButton(button, busyText, async () => {
-    try { await fn(); closeModal(); toast(ok); await reload(); }
+  function vVideos() {
+    const ids = lessonIds();
+    $('#view').innerHTML = `
+    <div class="top"><h2>Уроки и видео</h2><button class="btn" onclick="editVideo(0)">Добавить видео</button></div>
+    ${ids.length ? ids.map(id => `<h3 class="lesson-h">${esc(lessonLabel(id))}</h3><div class="tbl"><table><thead><tr><th>Часть</th><th>Название</th><th>Drive File ID</th><th></th></tr></thead><tbody>
+      ${S.videos.filter(v => v.lessonId === id).sort((a, b) => a.part - b.part).map(v => `<tr>
+        <td>${v.part}</td><td>${esc(v.title || '—')}</td><td class="sub">${esc(v.fileId)}</td>
+        <td><div class="acts"><button class="btn ghost sm" onclick="editVideo(${v.row})">Изменить</button>
+        <button class="btn danger sm" onclick="delVideo(${v.row})">Удалить</button></div></td></tr>`).join('')}
+      </tbody></table></div>`).join('') : '<div class="tbl"><div class="empty">Видео пока нет. Нажмите «Добавить видео».</div></div>'}`;
+  }
+
+  function vLogs() {
+    $('#view').innerHTML = `<div class="top"><div><h2>Журнал</h2><span class="sub">Время последнего просмотра урока каждым учеником</span></div>
+      <button class="btn danger" onclick="confirmClearHistory()">Стереть историю</button></div>
+    <div class="tbl"><table><thead><tr><th>Последний просмотр</th><th>Ученик</th><th>Урок</th></tr></thead><tbody>
+    ${S.lastViews.length ? S.lastViews.map(v => `<tr><td class="sub" style="white-space:nowrap">${esc(v.viewedAt)}</td><td>${esc(v.who)}</td>
+      <td>Урок ${v.lessonId} · часть ${v.part}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="empty">История просмотров пока пуста</td></tr>'}</tbody></table></div>
+    <div class="top" style="margin-top:24px"><h3>События журнала</h3><span class="sub">Последние 300 записей</span></div>
+    <div class="tbl"><table><thead><tr><th>Время</th><th>Кто</th><th>Действие</th></tr></thead><tbody>
+    ${S.logs.length ? S.logs.map(l => `<tr><td class="sub" style="white-space:nowrap">${esc(l.time)}</td><td>${esc(l.who)}</td><td>${esc(l.action)}</td></tr>`).join('')
+      : '<tr><td colspan="3" class="empty">Записей нет</td></tr>'}</tbody></table></div>`;
+  }
+
+  function confirmClearHistory() {
+    openModal(`<div class="card"><h3>Стереть историю журнала?</h3>
+      <p>Будут удалены все записи просмотров, входов и действий с листа «Логи». Последнее время входа каждого ученика в листе «Пользователи» сохранится.</p>
+      <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button>
+        <button class="btn danger" id="clearHistoryConfirm">Стереть историю</button></div></div>`);
+    $('#clearHistoryConfirm').onclick = e => withButton(e.currentTarget, 'Очищаем журнал…', async () => {
+      try {
+        await api('adminClearLogs');
+        S.logs = [];
+        S.lastViews = [];
+        closeModal();
+        await loadJournal();
+        toast('Журнал очищен. Время последнего входа сохранено.');
+      } catch (err) {
+        toast('Не удалось очистить журнал: ' + err.message);
+      }
+    });
+  }
+
+  function vManagers() {
+    $('#view').innerHTML = `<div class="top"><div><h2>Менеджеры</h2><span class="sub">Назначайте менеджеров ученикам и поддерживайте список в актуальном состоянии</span></div></div>
+      <div class="panel"><h3>Добавить менеджера</h3><form class="tools" onsubmit="addManager(event)">
+        <input id="managerName" maxlength="80" required placeholder="Имя и фамилия менеджера" style="min-width:240px">
+        <button class="btn">Добавить</button></form></div>
+      <div class="tbl"><table><thead><tr><th>Менеджер</th><th>Ученики</th><th></th></tr></thead><tbody>
+        ${S.managers.length ? S.managers.map(name => {
+          const assigned = S.users.filter(u => String(u.manager || '').toLocaleLowerCase() === name.toLocaleLowerCase()).length;
+          return `<tr><td><b>${esc(name)}</b></td><td>${assigned}</td><td><div class="acts"><button class="btn danger sm" onclick="delManager('${encodeURIComponent(name)}',${assigned})">Удалить</button></div></td></tr>`;
+        }).join('') : '<tr><td colspan="3" class="empty">Менеджеров пока нет</td></tr>'}
+      </tbody></table></div>`;
+  }
+  async function addManager(e) {
+    e.preventDefault();
+    const name = $('#managerName').value.trim();
+    if (name.length < 2) return toast('Имя менеджера должно содержать минимум 2 символа');
+    return run(() => api('adminAddManager', { name }), 'Менеджер добавлен', submitButton(e), 'Добавляем…');
+  }
+  function delManager(encodedName, assigned) {
+    const name = decodeURIComponent(encodedName);
+    openModal(`<div class="card"><h3>Удалить менеджера?</h3><p>${esc(name)} будет удалён из списка.${assigned ? ` Сначала переназначьте ${assigned} учеников.` : ''}</p>
+      <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes" ${assigned ? 'disabled' : ''}>Удалить</button></div></div>`);
+    if (!assigned) $('#yes').onclick = e => run(() => api('adminDeleteManager', { name }), 'Менеджер удалён', e.currentTarget, 'Удаляем…');
+  }
+
+  /* ---------- модальные окна ---------- */
+  function openModal(html) { const m = $('#modal'); m.innerHTML = html; m.classList.remove('hidden'); m.onclick = e => { if (e.target === m) closeModal(); }; }
+  function closeModal() { $('#modal').classList.add('hidden'); }
+  async function run(fn, ok, button, busyText = 'Сохраняем…') {
+    return withButton(button, busyText, async () => {
+      try { await fn(); closeModal(); toast(ok); await reload(); }
+      catch (err) { toast('Ошибка: ' + err.message); }
+    });
+  }
+
+  function editUser(row) {
+    const u = S.users.find(x => x.row === row) || { row: 0, status: 'active', lessons: [], name: '', email: '', login: '', comment: '', amount: '', added: today(), manager: '', expires: '' };
+    const ids = [...new Set([...lessonIds(), ...u.lessons])].sort((a, b) => a - b);
+    openModal(`<form class="card" onsubmit="saveUser(event, ${u.row})">
+      <h3>${u.row ? 'Изменить ученика' : 'Новый ученик'}</h3>
+      <label>Имя</label><input id="fName" value="${esc(u.name)}" oninput="checkDup(${u.row})">
+      <label>Google-почта (для входа и доступа к видео)</label><input id="fEmail" type="email" value="${esc(u.email)}" oninput="checkDup(${u.row})"><div id="dup"></div>
+      <div class="row2"><div><label>Логин (необязательно)</label><input id="fLogin" value="${esc(u.login)}" oninput="checkDup(${u.row})"></div>
+      <div><label>Пароль (необязательно)</label><input id="fPass" placeholder="${u.row ? 'не менять' : ''}"></div></div>
+      <label>Статус</label><select id="fStatus">
+        ${['active', 'pending', 'denied'].map(s => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${stLabel[s]}</option>`).join('')}</select>
+      <div class="row2"><div><label>Сумма оплаты</label><input id="fAmount" type="number" min="0" step="any" value="${esc(u.amount)}" placeholder="0"></div><div><label>Дата добавления</label><input id="fAdded" type="date" value="${esc(u.added)}"></div></div>
+      <label>Менеджер</label><select id="fManager"><option value="">— не выбран —</option>${S.managers.map(m => `<option value="${esc(m)}" ${u.manager === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}${u.manager && !S.managers.includes(u.manager) ? `<option selected>${esc(u.manager)}</option>` : ''}</select>
+      <label>Доступ до (после этой даты уроки закроются сами)</label>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="fExp" type="date" value="${esc(u.expires)}" style="flex:1;min-width:150px;width:auto">
+        ${[1, 3, 6, 12].map(n => `<button type="button" class="btn ghost sm" onclick="setExp(${n})">+${n} мес</button>`).join('')}
+        <button type="button" class="btn ghost sm" onclick="setExp(0)">Без срока</button></div>
+      <label>Доступные уроки</label><div class="lessons">
+        ${ids.length ? ids.map(id => `<label><input type="checkbox" value="${id}" ${u.lessons.includes(id) ? 'checked' : ''}>${esc(lessonLabel(id))}</label>`).join('') : '<span class="sub">Сначала добавьте видео</span>'}</div>
+      <label>Комментарий</label><textarea id="fComment" rows="2">${esc(u.comment)}</textarea>
+      <div class="foot"><button type="button" class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn">Сохранить</button></div>
+    </form>`);
+  }
+  function saveUser(e, row) {
+    e.preventDefault();
+    const lessons = [...document.querySelectorAll('.lessons input:checked')].map(i => i.value).join(',');
+    const email = $('#fEmail').value.trim(), login = $('#fLogin').value.trim();
+    if (!email && !login) return toast('Укажите почту или логин');
+    if (findDups(row).some(d => d.why.includes('почта') || d.why.includes('логин'))) { checkDup(row); return toast('Такой ученик уже есть — откройте его из подсказки'); }
+    return run(() => api('adminSaveUser', { row, name: $('#fName').value.trim(), email, login, pass: $('#fPass').value.trim(),
+      status: $('#fStatus').value, lessons, comment: $('#fComment').value.trim(), amount: $('#fAmount').value, added: $('#fAdded').value, manager: $('#fManager').value, expires: $('#fExp').value }), 'Сохранено, доступ на Диске обновлён', submitButton(e), 'Сохраняем ученика…');
+  }
+  function setExp(n) {
+    const el = $('#fExp'); if (!n) { el.value = ''; return; }
+    el.value = addMonths(el.value && el.value > today() ? el.value : today(), n);
+  }
+  function extend(row, n, button) {
+    const u = S.users.find(x => x.row === row);
+    const base = u.expires && u.expires > today() ? u.expires : today();
+    run(() => api('adminSaveUser', { row, name: u.name, email: u.email, login: u.login, status: u.status,
+      lessons: u.lessons.join(','), comment: u.comment, expires: addMonths(base, n) }), 'Доступ продлён', button, 'Продлеваем…');
+  }
+  function quick(row, status, button) {
+    const u = S.users.find(x => x.row === row);
+    run(() => api('adminSaveUser', { row, name: u.name, email: u.email, login: u.login, status,
+      lessons: u.lessons.join(','), comment: u.comment }), status === 'active' ? 'Доступ открыт' : 'Доступ закрыт', button,
+      status === 'active' ? 'Открываем доступ…' : 'Закрываем доступ…');
+  }
+  function delUser(row) {
+    const u = S.users.find(x => x.row === row);
+    openModal(`<div class="card"><h3>Удалить ученика?</h3><p>${esc(u.name || u.email)} потеряет доступ ко всем видео, строка будет удалена из таблицы.</p>
+      <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes">Удалить</button></div></div>`);
+    $('#yes').onclick = e => run(() => api('adminDeleteUser', { row, email: u.email }), 'Ученик удалён', e.currentTarget, 'Удаляем…');
+  }
+
+  function editVideo(row) {
+    const v = S.videos.find(x => x.row === row) || { row: 0, lessonId: '', part: '', fileId: '', title: '' };
+    openModal(`<form class="card" onsubmit="saveVideo(event, ${v.row})">
+      <h3>${v.row ? 'Изменить видео' : 'Новое видео'}</h3>
+      <div class="row2"><div><label>Номер урока</label><input id="vLesson" type="number" min="1" required value="${v.lessonId}"></div>
+      <div><label>Номер части</label><input id="vPart" type="number" min="1" required value="${v.part}"></div></div>
+      <label>Drive File ID</label><input id="vFile" required value="${esc(v.fileId)}" placeholder="из ссылки drive.google.com/file/d/ID/view">
+      <label>Название (необязательно)</label><input id="vTitle" value="${esc(v.title)}">
+      <div class="foot"><button type="button" class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn">Сохранить</button></div>
+    </form>`);
+  }
+  function saveVideo(e, row) {
+    e.preventDefault();
+    let f = $('#vFile').value.trim(); const m = f.match(/\/d\/([\w-]+)/); if (m) f = m[1];
+    return run(() => api('adminSaveVideo', { row, lessonId: $('#vLesson').value, part: $('#vPart').value, fileId: f, title: $('#vTitle').value.trim() }),
+      'Видео сохранено, права обновлены', submitButton(e), 'Сохраняем видео…');
+  }
+  function delVideo(row) {
+    openModal(`<div class="card"><h3>Удалить видео?</h3><p>Запись будет удалена из таблицы. Сам файл на Google Диске останется.</p>
+      <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes">Удалить</button></div></div>`);
+    $('#yes').onclick = e => run(() => api('adminDeleteVideo', { row }), 'Видео удалено', e.currentTarget, 'Удаляем видео…');
+  }
+
+  $('#syncBtn').onclick = e => withButton(e.currentTarget, 'Синхронизируем…', async () => {
+    try { await api('adminSyncAll'); toast('Права на Диске синхронизированы'); }
     catch (err) { toast('Ошибка: ' + err.message); }
   });
-}
 
-function editUser(row) {
-  const u = S.users.find(x => x.row === row) || { row: 0, status: 'active', lessons: [], name: '', email: '', login: '', comment: '', amount: '', added: today(), manager: '', expires: '' };
-  const ids = [...new Set([...lessonIds(), ...u.lessons])].sort((a, b) => a - b);
-  openModal(`<form class="card" onsubmit="saveUser(event, ${u.row})">
-    <h3>${u.row ? 'Изменить ученика' : 'Новый ученик'}</h3>
-    <label>Имя</label><input id="fName" value="${esc(u.name)}" oninput="checkDup(${u.row})">
-    <label>Google-почта (для входа и доступа к видео)</label><input id="fEmail" type="email" value="${esc(u.email)}" oninput="checkDup(${u.row})"><div id="dup"></div>
-    <div class="row2"><div><label>Логин (необязательно)</label><input id="fLogin" value="${esc(u.login)}" oninput="checkDup(${u.row})"></div>
-    <div><label>Пароль (необязательно)</label><input id="fPass" placeholder="${u.row ? 'не менять' : ''}"></div></div>
-    <label>Статус</label><select id="fStatus">
-      ${['active', 'pending', 'denied'].map(s => `<option value="${s}" ${u.status === s ? 'selected' : ''}>${stLabel[s]}</option>`).join('')}</select>
-    <div class="row2"><div><label>Сумма оплаты</label><input id="fAmount" type="number" min="0" step="any" value="${esc(u.amount)}" placeholder="0"></div><div><label>Дата добавления</label><input id="fAdded" type="date" value="${esc(u.added)}"></div></div>
-    <label>Менеджер</label><select id="fManager"><option value="">— не выбран —</option>${S.managers.map(m => `<option value="${esc(m)}" ${u.manager === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}${u.manager && !S.managers.includes(u.manager) ? `<option selected>${esc(u.manager)}</option>` : ''}</select>
-    <label>Доступ до (после этой даты уроки закроются сами)</label>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><input id="fExp" type="date" value="${esc(u.expires)}" style="flex:1;min-width:150px;width:auto">
-      ${[1, 3, 6, 12].map(n => `<button type="button" class="btn ghost sm" onclick="setExp(${n})">+${n} мес</button>`).join('')}
-      <button type="button" class="btn ghost sm" onclick="setExp(0)">Без срока</button></div>
-    <label>Доступные уроки</label><div class="lessons">
-      ${ids.length ? ids.map(id => `<label><input type="checkbox" value="${id}" ${u.lessons.includes(id) ? 'checked' : ''}>${esc(lessonLabel(id))}</label>`).join('') : '<span class="sub">Сначала добавьте видео</span>'}</div>
-    <label>Комментарий</label><textarea id="fComment" rows="2">${esc(u.comment)}</textarea>
-    <div class="foot"><button type="button" class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn">Сохранить</button></div>
-  </form>`);
-}
-function saveUser(e, row) {
-  e.preventDefault();
-  const lessons = [...document.querySelectorAll('.lessons input:checked')].map(i => i.value).join(',');
-  const email = $('#fEmail').value.trim(), login = $('#fLogin').value.trim();
-  if (!email && !login) return toast('Укажите почту или логин');
-  if (findDups(row).some(d => d.why.includes('почта') || d.why.includes('логин'))) { checkDup(row); return toast('Такой ученик уже есть — откройте его из подсказки'); }
-  return run(() => api('adminSaveUser', { row, name: $('#fName').value.trim(), email, login, pass: $('#fPass').value.trim(),
-    status: $('#fStatus').value, lessons, comment: $('#fComment').value.trim(), amount: $('#fAmount').value, added: $('#fAdded').value, manager: $('#fManager').value, expires: $('#fExp').value }), 'Сохранено, доступ на Диске обновлён', submitButton(e), 'Сохраняем ученика…');
-}
-function setExp(n) {
-  const el = $('#fExp'); if (!n) { el.value = ''; return; }
-  el.value = addMonths(el.value && el.value > today() ? el.value : today(), n);
-}
-function extend(row, n, button) {
-  const u = S.users.find(x => x.row === row);
-  const base = u.expires && u.expires > today() ? u.expires : today();
-  run(() => api('adminSaveUser', { row, name: u.name, email: u.email, login: u.login, status: u.status,
-    lessons: u.lessons.join(','), comment: u.comment, expires: addMonths(base, n) }), 'Доступ продлён', button, 'Продлеваем…');
-}
-function quick(row, status, button) {
-  const u = S.users.find(x => x.row === row);
-  run(() => api('adminSaveUser', { row, name: u.name, email: u.email, login: u.login, status,
-    lessons: u.lessons.join(','), comment: u.comment }), status === 'active' ? 'Доступ открыт' : 'Доступ закрыт', button,
-    status === 'active' ? 'Открываем доступ…' : 'Закрываем доступ…');
-}
-function delUser(row) {
-  const u = S.users.find(x => x.row === row);
-  openModal(`<div class="card"><h3>Удалить ученика?</h3><p>${esc(u.name || u.email)} потеряет доступ ко всем видео, строка будет удалена из таблицы.</p>
-    <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes">Удалить</button></div></div>`);
-  $('#yes').onclick = e => run(() => api('adminDeleteUser', { row, email: u.email }), 'Ученик удалён', e.currentTarget, 'Удаляем…');
-}
+  document.addEventListener('pointerdown', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, el = document.createElement('span');
+    el.className = 'ripple';
+    el.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
+    b.appendChild(el); setTimeout(() => el.remove(), 600);
+  });
 
-function editVideo(row) {
-  const v = S.videos.find(x => x.row === row) || { row: 0, lessonId: '', part: '', fileId: '', title: '' };
-  openModal(`<form class="card" onsubmit="saveVideo(event, ${v.row})">
-    <h3>${v.row ? 'Изменить видео' : 'Новое видео'}</h3>
-    <div class="row2"><div><label>Номер урока</label><input id="vLesson" type="number" min="1" required value="${v.lessonId}"></div>
-    <div><label>Номер части</label><input id="vPart" type="number" min="1" required value="${v.part}"></div></div>
-    <label>Drive File ID</label><input id="vFile" required value="${esc(v.fileId)}" placeholder="из ссылки drive.google.com/file/d/ID/view">
-    <label>Название (необязательно)</label><input id="vTitle" value="${esc(v.title)}">
-    <div class="foot"><button type="button" class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn">Сохранить</button></div>
-  </form>`);
-}
-function saveVideo(e, row) {
-  e.preventDefault();
-  let f = $('#vFile').value.trim(); const m = f.match(/\/d\/([\w-]+)/); if (m) f = m[1];
-  return run(() => api('adminSaveVideo', { row, lessonId: $('#vLesson').value, part: $('#vPart').value, fileId: f, title: $('#vTitle').value.trim() }),
-    'Видео сохранено, права обновлены', submitButton(e), 'Сохраняем видео…');
-}
-function delVideo(row) {
-  openModal(`<div class="card"><h3>Удалить видео?</h3><p>Запись будет удалена из таблицы. Сам файл на Google Диске останется.</p>
-    <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button><button class="btn danger" id="yes">Удалить</button></div></div>`);
-  $('#yes').onclick = e => run(() => api('adminDeleteVideo', { row }), 'Видео удалено', e.currentTarget, 'Удаляем видео…');
-}
-
-$('#syncBtn').onclick = e => withButton(e.currentTarget, 'Синхронизируем…', async () => {
-  try { await api('adminSyncAll'); toast('Права на Диске синхронизированы'); }
-  catch (err) { toast('Ошибка: ' + err.message); }
-});
-
-document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('button'); if (!b || b.disabled) return;
-  const r = b.getBoundingClientRect(), d = Math.max(r.width, r.height) * 2, el = document.createElement('span');
-  el.className = 'ripple';
-  el.style.cssText = `width:${d}px;height:${d}px;left:${e.clientX - r.left - d / 2}px;top:${e.clientY - r.top - d / 2}px`;
-  b.appendChild(el); setTimeout(() => el.remove(), 600);
-});
-
-/* ---------- старт ---------- */
-updateThemeButton();
-$('#themeToggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-$('#lUrl').value = localStorage.getItem('admUrl') || '';
-try { const s = JSON.parse(sessionStorage.getItem('adm')); if (s) { S.url = s.url; S.key = s.key; start(); } } catch (e) {}
-</script>
-</body>
-</html>
+  /* ---------- старт ---------- */
+  updateThemeButton();
+  $('#themeToggle').onclick = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
+  $('#lUrl').value = localStorage.getItem('admUrl') || '';
+  try { const s = JSON.parse(sessionStorage.getItem('adm')); if (s) { S.url = s.url; S.key = s.key; start(); } } catch (e) {}
+  </script>
+  </body>
+  </html>
