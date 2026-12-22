@@ -104,6 +104,7 @@
   tr:last-child td{border-bottom:0}
   tbody tr:hover{background:#1e1e2b}
   .sub{color:var(--mute);font-size:12px}
+  .comment-cell{white-space:pre-wrap;overflow-wrap:anywhere;min-width:240px;max-width:560px}
   .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:700}
   .badge.active{background:#0f3d2a;color:var(--green)}
   .badge.pending{background:#3d3200;color:var(--yellow)}
@@ -210,6 +211,7 @@
         <button data-tab="users">Ученики</button>
         <button data-tab="videos">Уроки и видео</button>
         <button data-tab="managers">Менеджеры</button>
+        <button data-tab="comments">Комментарии</button>
         <button data-tab="logs">Журнал</button>
       </nav>
       <div class="side-foot">
@@ -224,7 +226,7 @@
   <div id="toast" class="hidden"></div>
 
   <script>
-  const S = { url:'', key:'', users:[], videos:[], managers:[], logs:[], lastViews:[], tab:'overview', q:'', st:'all', searchTimer:null };
+  const S = { url:'', key:'', users:[], videos:[], managers:[], comments:[], logs:[], lastViews:[], tab:'overview', q:'', st:'all', searchTimer:null };
   const fmtDate = d => /^\d{4}-\d{2}-\d{2}/.test(d || '') ? d.slice(8, 10) + '.' + d.slice(5, 7) + '.' + d.slice(0, 4) : '—';
   const dateSortValue = d => {
     const m = String(d || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
@@ -260,7 +262,7 @@
       <div class="panel"><div class="skeleton skeleton-line" style="width:220px;margin-bottom:16px"></div><div class="skeleton-chart skeleton"></div></div>`;
   }
   function showLoadingSkeleton() {
-    const titles = { overview:'Обзор', users:'Ученики', videos:'Уроки и видео', managers:'Менеджеры', logs:'Журнал' };
+    const titles = { overview:'Обзор', users:'Ученики', videos:'Уроки и видео', managers:'Менеджеры', comments:'Комментарии', logs:'Журнал' };
     if (S.tab === 'overview') { $('#view').innerHTML = skeletonOverview(); return; }
     if (S.tab === 'logs') { $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(7)}`; return; }
     $('#view').innerHTML = `<div class="top"><h2>${titles[S.tab]}</h2></div>${skeletonTable(S.tab === 'managers' ? 3 : 6)}`;
@@ -386,10 +388,21 @@
         try { await loadJournal(); }
         catch (err) { $('#view').innerHTML = `<div class="empty">${esc(err.message)}</div>`; return; }
       }
-      if (S.tab !== 'logs') render();
+      if (S.tab === 'comments') {
+        $('#view').innerHTML = `<div class="top"><h2>Комментарии</h2></div>${skeletonTable(6)}`;
+        try {
+          const result = await api('adminListComments');
+          S.comments = result.comments;
+          vComments();
+        } catch (err) {
+          $('#view').innerHTML = `<div class="empty">${esc(err.message)}</div>`;
+          return;
+        }
+      }
+      if (S.tab !== 'logs' && S.tab !== 'comments') render();
     });
   });
-  function render() { ({ overview: vOverview, users: vUsers, videos: vVideos, managers: vManagers, logs: vLogs })[S.tab](); }
+  function render() { ({ overview: vOverview, users: vUsers, videos: vVideos, managers: vManagers, comments: vComments, logs: vLogs })[S.tab](); }
 
   async function loadJournal() {
     const [logs, views] = await Promise.all([
@@ -590,6 +603,41 @@
     <div class="tbl"><table><thead><tr><th>Время</th><th>Кто</th><th>Действие</th></tr></thead><tbody>
     ${S.logs.length ? S.logs.map(l => `<tr><td class="sub" style="white-space:nowrap">${esc(l.time)}</td><td>${esc(l.who)}</td><td>${esc(l.action)}</td></tr>`).join('')
       : '<tr><td colspan="3" class="empty">Записей нет</td></tr>'}</tbody></table></div>`;
+  }
+
+  function vComments() {
+    const dateText = value => {
+      const date = new Date(value);
+      return Number.isNaN(date.getTime()) ? String(value || '—') : date.toLocaleString('ru-RU');
+    };
+    $('#view').innerHTML = `<div class="top"><div><h2>Комментарии</h2><span class="sub">Сообщения учеников по урокам · всего: ${S.comments.length}</span></div>
+      <button class="btn danger" ${S.comments.length ? '' : 'disabled'} onclick="confirmClearComments()">Стереть все</button></div>
+      <div class="tbl"><table><thead><tr><th>Дата</th><th>Ученик</th><th>Урок</th><th>Сообщение</th></tr></thead><tbody>
+      ${S.comments.length ? S.comments.map(comment => `<tr>
+        <td class="sub" style="white-space:nowrap">${esc(dateText(comment.createdAt))}</td>
+        <td><b>${esc(comment.name || '—')}</b><div class="sub">${esc(comment.login || '')}</div></td>
+        <td>${comment.lessonId ? `Урок ${esc(comment.lessonId)}` : '—'}</td>
+        <td class="comment-cell">${esc(comment.text || '')}</td></tr>`).join('')
+        : '<tr><td colspan="4" class="empty">Комментариев пока нет</td></tr>'}</tbody></table></div>`;
+  }
+
+  function confirmClearComments() {
+    if (!S.comments.length) return;
+    openModal(`<div class="card"><h3>Безвозвратно удалить все комментарии?</h3>
+      <p>Все сообщения учеников будут удалены из таблицы «Комментарии». Восстановить их будет нельзя.</p>
+      <div class="foot"><button class="btn ghost" onclick="closeModal()">Отмена</button>
+        <button class="btn danger" id="clearCommentsConfirm">Удалить все</button></div></div>`);
+    $('#clearCommentsConfirm').onclick = e => withButton(e.currentTarget, 'Удаляем…', async () => {
+      try {
+        const result = await api('adminClearComments');
+        S.comments = [];
+        closeModal();
+        vComments();
+        toast(`Удалено комментариев: ${result.deleted}`);
+      } catch (err) {
+        toast('Не удалось удалить комментарии: ' + err.message);
+      }
+    });
   }
 
   function confirmClearHistory() {
